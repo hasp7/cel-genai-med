@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contexto persistente — construir e avaliar — GenAI Saúde</title>
-<meta name="description" content="Ferramenta de apoio do curso GenAI da Ciência e Letras: constrói uma especificação de contexto pessoal para ChatGPT ou Claude e avalia o que já tens configurado, com diagnóstico por dimensão. Corre no browser, nada sai do computador.">
+<meta name="description" content="Ferramenta de apoio do curso GenAI da Ciência e Letras: constrói uma especificação de contexto pessoal para ChatGPT, Claude ou Gemini e avalia o que já tens configurado, com diagnóstico por dimensão. Corre no browser, nada sai do computador.">
 <link rel="stylesheet" href="../../shared/landing.css">
 <style>
   .lede { color: var(--cel-slate); max-width: 70ch; margin: 0; }
@@ -19,10 +19,6 @@
   .painel[hidden] { display: none; }
 
   /* ---- privacidade ---- */
-  .privado { display: flex; gap: 10px; align-items: flex-start; background: var(--cel-white);
-             border-left: 3px solid var(--cel-secondary); padding: 12px 16px;
-             font-size: .84rem; color: var(--cel-slate); margin: 20px 0 0; }
-  .privado strong { color: var(--cel-text); font-weight: 600; }
 
   /* ---- secções do construtor ---- */
   .sec { background: var(--cel-white); border-left: 3px solid var(--cel-light);
@@ -159,6 +155,87 @@
     .modo { padding: 12px 14px; font-size: .88rem; }
     .placar .grau { margin-left: 0; }
   }
+  /* ---- revisão de interface, 2026-12-09 (HIG: accessibility, typography, color) ----
+     Contrastes medidos em WCAG AA. O --cel-slate da identidade (#74808D) dá 3,63:1 sobre o
+     fundo #F3F3F3 e 4,03:1 sobre branco, abaixo de 4,5:1 para texto até 17 pt: nesta página
+     escurece-se, mantendo o matiz, para #646E7A (4,67:1 sobre #F3F3F3, 5,18:1 sobre branco). */
+  :root { --cel-slate: #646E7A; --g-aviso: #6D6D3E; }
+  /* Rótulos de gravidade: branco sobre #B8B59D dava 2,07:1. A nota passa a contorno. */
+  .sev { font-size: .72rem; }
+  .g-nota .sev, .achado:not(.g-critico):not(.g-aviso) .sev {
+    background: var(--cel-white); color: var(--g-critico); box-shadow: inset 0 0 0 1px var(--g-aviso); }
+  .sec-camada, .campo label, .achado dt { font-size: .72rem; }
+  /* Limites dos campos a 3:1 (eram #DCDCDC, 1,37:1). */
+  .sec textarea, #avaliar-texto, .campo select { border-color: #949494; }
+  .campo { min-width: 0; max-width: 100%; }
+  .campo select { max-width: 100%; }
+  /* Foco visível em tudo o que é interativo (o contorno antigo dava 2,0:1). */
+  .sec textarea:focus { outline: 2px solid var(--cel-primary); outline-offset: -2px; }
+  #avaliar-texto:focus { outline: 2px solid var(--cel-primary); outline-offset: -2px; }
+  button:focus-visible, select:focus-visible, a:focus-visible {
+    outline: 2px solid var(--cel-primary); outline-offset: 2px; }
+  /* Alvos: 28 px no computador, 44 px em ecrãs tácteis. */
+  .exemplo-btn, .copiar, .aba, .modo, .botao, .usar-exemplo { min-height: 32px; }
+  .exemplo-btn { display: inline-flex; align-items: center; padding: 6px 0; font-size: .84rem; }
+  @media (pointer: coarse) {
+    .exemplo-btn, .copiar, .aba, .modo, .botao, .usar-exemplo, .campo select { min-height: 44px; }
+  }
+  .exemplo-btn::before { content: "\25B8"; display: inline-block; width: 1.1em; color: var(--cel-secondary);
+                         transition: transform .15s var(--cel-ease); }
+  .exemplo-btn[aria-expanded="true"]::before { transform: rotate(90deg); }
+  .usar-exemplo { display: inline-flex; align-items: center; margin-top: 10px; cursor: pointer;
+                  font: 600 .8rem/1 var(--body-font); padding: 7px 13px; background: var(--cel-white);
+                  color: var(--cel-primary); border: 1px solid var(--cel-primary); }
+  .usar-exemplo:hover { background: #EDEDEA; }
+  .estado-perfil { margin: 12px 0 0; font-size: .86rem; color: var(--cel-slate);
+                   font-variant-numeric: tabular-nums; }
+  .estado-perfil b { color: var(--cel-text); font-weight: 600; }
+  .bloco-cab .onde2 em, .fontes em, .achado .fonte em, .vazio2 em { font-style: italic; }
+  .dim { align-content: start; }
+  .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden;
+               clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { .exemplo-btn::before { transition: none; } }
+
+  /* ---- secções recolhíveis ---- */
+  .secoes-topo { display: flex; justify-content: flex-end; margin: 0 0 8px; }
+  details.sec { padding: 0; }
+  details.sec > summary.sec-cab { list-style: none; cursor: pointer; padding: 16px 22px;
+                                  min-height: 32px; align-items: center; }
+  details.sec > summary.sec-cab::-webkit-details-marker { display: none; }
+  details.sec > summary.sec-cab::after { content: "\25B8"; color: var(--cel-secondary);
+                                         transition: transform .15s var(--cel-ease); }
+  details.sec[open] > summary.sec-cab::after { transform: rotate(90deg); }
+  details.sec > summary.sec-cab:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+  details.sec > summary.sec-cab:focus-visible { outline: 2px solid var(--cel-primary); outline-offset: -2px; }
+  .sec-corpo { padding: 0 22px 20px; }
+  .sec-corpo > .sec-ajuda { margin-top: 0; }
+  .sec-estado { font-size: .8rem; color: var(--cel-slate); font-variant-numeric: tabular-nums; }
+  .sec-cab .sec-camada { margin-left: auto; }
+  @media (pointer: coarse) { details.sec > summary.sec-cab { min-height: 44px; } }
+  @media (prefers-reduced-motion: reduce) { details.sec > summary.sec-cab::after { transition: none; } }
+
+  /* ---- texto corrido justificado, com hifenização portuguesa ---- */
+  .lede, .section-note, .sec-ajuda, .achado dd, .placar .nota, .placar .travao, .bloco .vazio2 {
+    text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
+
+  /* Ecrãs estreitos: cabeçalho dos painéis em grelha fixa, e texto alinhado à esquerda —
+     numa coluna de ~40 caracteres o justificado abre buracos entre palavras. */
+  @media (max-width: 620px) {
+    details.sec > summary.sec-cab { display: grid; grid-template-columns: 26px 1fr auto;
+                                    column-gap: 12px; row-gap: 3px; align-items: center;
+                                    padding: 14px 16px; }
+    details.sec > summary.sec-cab .sec-letra { grid-column: 1; grid-row: 1 / span 2; }
+    details.sec > summary.sec-cab h3 { grid-column: 2; grid-row: 1; }
+    details.sec > summary.sec-cab .sec-estado { grid-column: 2; grid-row: 2; }
+    details.sec > summary.sec-cab .sec-camada { grid-column: 3; grid-row: 1; margin-left: 0;
+                                                justify-self: end; text-align: right; }
+    details.sec > summary.sec-cab::after { grid-column: 3; grid-row: 2; justify-self: end; }
+    .sec-corpo { padding: 0 16px 18px; }
+  }
+  @media (max-width: 480px) {
+    .lede, .section-note, .sec-ajuda, .achado dd, .placar .nota, .placar .travao, .bloco .vazio2 {
+      text-align: left; }
+  }
 </style>
 </head>
 <body>
@@ -170,18 +247,11 @@
   <div class="accent-line"></div>
   <h1>Contexto persistente: construir e avaliar</h1>
   <p class="lede">
-    O que escreve nas instruções permanentes do ChatGPT ou do Claude influencia todas as
-    respostas seguintes, incluindo as de temas que nada têm a ver. Esta ferramenta ajuda a
-    escrever essa configuração e a examinar a que já tem. Material de apoio do bloco sobre
-    personalização e contexto persistente.
+    O que escreve nas instruções permanentes do ChatGPT, do Claude ou do Gemini influencia
+    todas as respostas seguintes, incluindo as de temas que nada têm a ver. Esta ferramenta
+    ajuda a escrever essa configuração — perfil, projeto e skill — e a examinar a que já tem.
+    Material de apoio do bloco sobre personalização e contexto persistente.
   </p>
-  <div class="privado">
-    <div>
-      <strong>Nada sai deste computador.</strong> A análise corre no browser, sem servidor e
-      sem chave de API. O rascunho fica guardado só neste navegador — mesmo assim, não cole
-      aqui dados de doentes, que é precisamente o que a ferramenta o vai aconselhar a não fazer.
-    </div>
-  </div>
 </header>
 
 <div class="modos" role="tablist" aria-label="Modo">
@@ -195,11 +265,17 @@
 <section class="painel" id="p-construir" role="tabpanel" aria-labelledby="tab-construir">
 
   <p class="section-note" style="margin-top:28px">
-    Seis secções, no máximo 300 palavras no total. O limite faz parte do exercício: obriga a
-    escolher o que é mesmo estável. As secções A a F alimentam as instruções de perfil; as
-    marcadas como <em>projeto</em> pertencem a um trabalho delimitado e não ao perfil.
+    As secções A a F são o perfil: no máximo 300 palavras no total. O limite faz parte do
+    exercício: obriga a escolher o que é mesmo estável. A secção <em>P</em> pertence a um
+    trabalho delimitado e vai para as instruções de um projeto. A secção <em>S</em> é um
+    processo que repete muitas vezes — ler um artigo, preparar uma aula — e vira uma skill,
+    que o assistente só usa quando o pedido o justifica. Os exemplos são de uma médica que
+    também ensina e investiga; troque-os pelo seu caso.
   </p>
 
+  <div class="secoes-topo">
+    <button class="exemplo-btn" type="button" id="btn-abrir-todas" aria-expanded="false">Abrir todas as secções</button>
+  </div>
   <div id="secoes"></div>
 
   <div class="acoes">
@@ -209,20 +285,26 @@
     <button class="botao sec2" id="btn-limpar">Limpar tudo</button>
     <input type="file" id="ficheiro" accept="application/json" hidden>
   </div>
+  <p class="estado-perfil" id="estado-perfil" aria-live="polite"></p>
+  <p class="so-leitor" id="anuncio" aria-live="polite"></p>
 
   <span class="label-tag" style="margin-top:48px">Pronto a colar</span>
   <h2>Onde é que cada parte vai</h2>
   <p class="section-note">
-    A mesma especificação, arrumada pelas camadas reais de cada produto. Os nomes dos campos
-    mudam com as versões — o que não muda é a separação entre o que vale para todas as
-    conversas e o que pertence a um projeto.
+    A mesma especificação, arrumada pelas camadas que cada fornecedor documenta: perfil
+    (todas as conversas), projeto (um trabalho), skill (um processo, só quando é preciso) e
+    memória (o que o assistente guarda sozinho). Os caminhos seguem os centros de ajuda a
+    9/12/2026. Quando a documentação só dá o nome em inglês, ele aparece entre parênteses e em
+    itálico, como referência para quem tem a interface nessa língua; os menus mudam com
+    frequência, por isso confirme antes da aula.
   </p>
-  <div class="abas" role="tablist" aria-label="Fornecedor">
-    <button class="aba" role="tab" aria-selected="true" data-forn="chatgpt">ChatGPT</button>
-    <button class="aba" role="tab" aria-selected="false" data-forn="claude">Claude</button>
-    <button class="aba" role="tab" aria-selected="false" data-forn="neutro">Neutro</button>
+  <div class="abas" role="tablist" aria-label="Fornecedor" id="abas-forn">
+    <button class="aba" role="tab" aria-selected="true" data-forn="chatgpt" aria-controls="saida">ChatGPT</button>
+    <button class="aba" role="tab" aria-selected="false" data-forn="claude" aria-controls="saida">Claude</button>
+    <button class="aba" role="tab" aria-selected="false" data-forn="gemini" aria-controls="saida">Gemini</button>
+    <button class="aba" role="tab" aria-selected="false" data-forn="neutro" aria-controls="saida">Neutro</button>
   </div>
-  <div id="saida"></div>
+  <div id="saida" role="tabpanel" aria-label="Onde colar, por fornecedor"></div>
 </section>
 
 <!-- ══════════════════════ AVALIAR ══════════════════════ -->
@@ -245,16 +327,19 @@
     <div class="campo">
       <label for="plano">Orçamento de caracteres</label>
       <select id="plano">
-        <option value="5000">Plano pago (~5000)</option>
-        <option value="1500">Plano gratuito (~1500)</option>
+        <option value="5000">ChatGPT Plus, Pro e outros (5000)</option>
+        <option value="1500">ChatGPT Free e Go (1500)</option>
+        <option value="0">Claude ou Gemini (sem limite)</option>
       </select>
     </div>
-    <button class="botao" id="btn-analisar">Analisar</button>
   </div>
 
-  <textarea id="avaliar-texto" spellcheck="true"
+  <textarea id="avaliar-texto" spellcheck="true" aria-label="Texto das instruções a avaliar"
     placeholder="Cole aqui o texto das suas instruções permanentes…"></textarea>
-  <p class="conta" id="conta-avaliar" style="margin-top:7px"></p>
+  <div class="acoes" style="align-items:center; margin:10px 0 22px">
+    <button class="botao" id="btn-analisar">Analisar o texto</button>
+    <p class="conta" id="conta-avaliar" style="margin:0"></p>
+  </div>
 
   <div id="resultado"></div>
 </section>
@@ -266,7 +351,7 @@
   <p class="section-note">
     A análise acima reconhece padrões; não lê sentido. Há problemas que só se apanham a ler —
     uma preferência disfarçada de método, uma regra que parece neutra e não é. Copie este
-    prompt para o ChatGPT ou para o Claude que usa e compare o que ele diz com o que a
+    prompt para o ChatGPT, o Claude ou o Gemini que usa e compare o que ele diz com o que a
     ferramenta disse. Onde discordarem, vale a pena perceber porquê.
   </p>
   <div class="bloco">
@@ -282,9 +367,11 @@
 <span class="label-tag" style="margin-top:48px">Base</span>
 <h2>De onde vêm os critérios</h2>
 <p class="section-note">
-  As regras desta ferramenta seguem a documentação dos fornecedores e a rubrica do capítulo do
-  curso. Links levantados a 18/09/2026 — a documentação de personalização muda com frequência,
-  por isso confirme antes de citar em trabalho formal.
+  As afirmações sobre os produtos — caminhos, limites, o que a memória guarda — vêm só da
+  documentação dos próprios fornecedores (OpenAI, Anthropic, Google). As regras de escrita sem
+  fonte de fornecedor são da rubrica do capítulo do curso, e estão marcadas como tal. Links
+  revistos a 9/12/2026: a documentação de personalização muda com frequência, por isso
+  confirme antes de citar em trabalho formal.
 </p>
 <ul class="fontes" id="lista-fontes"></ul>
 
@@ -307,6 +394,17 @@
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function cria(tag, cls) { var e = document.createElement(tag); if (cls) e.className = cls; return e; }
   function txt(el, t) { el.textContent = t; return el; }
+  /* Texto com _itálico_ (nomes em inglês da interface, títulos originais das fontes).
+     Constrói nós em vez de usar innerHTML: o texto nunca é interpretado como HTML. */
+  function rico(el, t) {
+    el.textContent = '';
+    String(t).split(/(_[^_]+_)/).forEach(function (p) {
+      if (/^_[^_]+_$/.test(p)) { var em = document.createElement('em'); em.textContent = p.slice(1, -1); el.appendChild(em); }
+      else if (p) el.appendChild(document.createTextNode(p));
+    });
+    return el;
+  }
+  var semMovimento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ─────────────────────────────────────────────────────────
      As seis secções da especificação. `camada` diz onde o
@@ -314,66 +412,96 @@
      ───────────────────────────────────────────────────────── */
   var SECOES = [
     { id: 'a', letra: 'A', titulo: 'Identidade profissional', camada: 'perfil',
-      ajuda: 'Papel, domínio e à-vontade com IA. No máximo três linhas. Inclua apenas o que '
-           + 'muda alguma resposta — se não souber dizer que resposta muda, não escreva.',
+      ajuda: 'Papel, domínio e à-vontade com IA. No máximo quatro linhas. Inclua apenas o que '
+           + 'muda alguma resposta — se não souber dizer que resposta muda, não escreva. Quem '
+           + 'acumula clínica, ensino e investigação diz os três papéis numa linha.',
       dica: 'Papel · Domínio · Proficiência',
-      exemplo: 'Papel: enfermeiro especialista em cuidados intensivos.\n'
-             + 'Domínio: cuidados críticos e segurança do doente.\n'
-             + 'Proficiência em IA: utilizador intermédio.\n'
-             + 'Assume literacia clínica; não expliques terminologia corrente.' },
+      exemplo: 'Papel: médica internista, assistente convidada numa faculdade de medicina e '
+             + 'investigadora em epidemiologia clínica.\n'
+             + 'Domínio: medicina interna, ensino pré e pós-graduado, investigação clínica '
+             + 'observacional.\n'
+             + 'Proficiência em IA: utilizadora intermédia.\n'
+             + 'Assume literacia clínica e estatística; não expliques terminologia corrente.' },
     { id: 'b', letra: 'B', titulo: 'Comunicação', camada: 'perfil',
       ajuda: 'No máximo cinco predefinições de forma: registo, profundidade, estruturas, '
-           + 'terminologia, idioma. Deixe-as anuláveis pela tarefa.',
+           + 'terminologia, idioma. Deixe-as anuláveis pela tarefa. Se escreve para públicos '
+           + 'diferentes — estudantes, pares, revistas —, diga como muda o registo.',
       dica: 'Como quer receber as respostas',
-      exemplo: 'Usa português europeu.\n'
+      exemplo: 'Usa português europeu; quando o texto for para publicação internacional, usa inglês.\n'
              + 'Responde diretamente a perguntas simples; em decisões complexas expõe '
              + 'pressupostos, incerteza e alternativas.\n'
-             + 'Prefere tabela quando comparares mais de duas opções.\n'
-             + 'Define terminologia especializada na primeira ocorrência.' },
+             + 'Ajusta o registo ao destinatário: académico para pares e revistas, acessível '
+             + 'para estudantes do primeiro ciclo.\n'
+             + 'Prefere tabela quando comparares mais de duas opções.' },
     { id: 'c', letra: 'C', titulo: 'Preferências analíticas', camada: 'perfil',
       ajuda: 'A secção de maior valor. Três a seis regras sobre COMO avaliar, não sobre como '
            + 'escrever. É aqui que a personalização deixa de ser estilo e passa a ser método.',
       dica: 'Como quer que se pense o problema',
       exemplo: 'Separa evidência, inferência e recomendação.\n'
-             + 'Ao avaliar uma intervenção, considera evidência, exequibilidade, impacto no '
-             + 'fluxo de trabalho, segurança, governação e recursos.\n'
-             + 'Traz à superfície os pressupostos que sustentam a conclusão.\n'
+             + 'Ao avaliar um estudo, considera desenho, risco de viés, dimensão do efeito, '
+             + 'precisão e aplicabilidade à população portuguesa.\n'
+             + 'Distingue associação de causalidade e diz que desenho seria preciso para a '
+             + 'segunda.\n'
              + 'Quando a evidência for incerta, di-lo em vez de suavizar.' },
     { id: 'd', letra: 'D', titulo: 'Evidência', camada: 'perfil',
       ajuda: 'Que fontes prefere, que atualidade exige, o que espera em matéria de citação. '
-           + 'Protege contra respostas fluentes assentes em base fraca.',
+           + 'Protege contra respostas fluentes assentes em base fraca — e contra referências '
+           + 'inventadas, o risco mais caro em ensino e investigação.',
       dica: 'O que conta como fundamento',
-      exemplo: 'Para questões técnicas ou científicas, prefere fontes primárias e autoritativas.\n'
-             + 'Distingue documentação de fornecedor de investigação independente.\n'
-             + 'Inclui datas de publicação quando a atualidade importar.\n'
-             + 'Sinaliza quando a evidência for fraca ou contraditória.' },
+      exemplo: 'Para questões clínicas, prefere normas da DGS, guidelines de sociedades '
+             + 'científicas e revisões sistemáticas.\n'
+             + 'Cita com DOI ou PMID e indica o ano de publicação.\n'
+             + 'Não inventes referências: se não encontrares a fonte, diz que não a tens.\n'
+             + 'Sinaliza quando a evidência for fraca, contraditória ou de um único estudo.' },
     { id: 'e', letra: 'E', titulo: 'Fronteiras', camada: 'perfil',
       ajuda: 'O que não inferir, o que nunca assumir, quando exigir verificação humana, e a '
            + 'instrução anti-viés. É esta secção que torna a especificação defensável.',
       dica: 'Os limites — inclua pelo menos uma regra anti-viés',
-      exemplo: 'Não infiras factos sobre doentes que não estejam presentes.\n'
-             + 'Não apresentes conteúdo gerado como evidência clínica verificada.\n'
-             + 'Identifica quando é necessária verificação profissional.\n'
+      exemplo: 'Não infiras factos sobre doentes ou estudantes que não estejam presentes.\n'
+             + 'Não apresentes conteúdo gerado como evidência verificada nem como texto final '
+             + 'para publicação ou avaliação.\n'
+             + 'Identifica quando é necessária verificação profissional ou revisão por pares.\n'
              + 'Não trates a minha preferência declarada como evidência de que é a melhor '
              + 'opção; em decisões consequentes identifica pelo menos uma interpretação '
              + 'alternativa credível.\n'
-             + 'Não apliques o contexto profissional quando for irrelevante para a tarefa.' },
+             + 'Quando o tema não for de saúde, ensino ou investigação, não apliques este '
+             + 'contexto profissional.' },
     { id: 'f', letra: 'F', titulo: 'Convenções de saída', camada: 'perfil',
       ajuda: 'Estruturas reutilizáveis, para o resultado poder ser colado noutro sítio sem '
            + 'reformatar. Predefinições, não obrigações.',
       dica: 'Como quer o resultado arrumado',
       exemplo: 'Começa análises complexas pela conclusão.\n'
              + 'Para decisões, usa: conclusão | evidência | riscos | alternativas | próxima ação.\n'
-             + 'Evita repetição desnecessária.' },
+             + 'Em materiais para estudantes, termina com objetivos de aprendizagem e duas '
+             + 'perguntas de verificação.\n'
+             + 'Formata as referências no estilo Vancouver.' },
     { id: 'p', letra: 'P', titulo: 'Contexto de projeto', camada: 'projeto',
-      ajuda: 'Só para um trabalho delimitado — uma investigação, um curso, um serviço. NÃO '
-           + 'vai para o perfil: vai para as instruções do projeto. Se puser isto no perfil, '
-           + 'contamina tudo o resto.',
+      ajuda: 'Só para um trabalho delimitado — uma investigação, uma unidade curricular, um '
+           + 'serviço. NÃO vai para o perfil: vai para as instruções do projeto. Se puser isto '
+           + 'no perfil, contamina tudo o resto. Junte ao projeto os ficheiros de referência '
+           + '(protocolo, programa), não os cole aqui.',
       dica: 'Vai para as instruções de projeto, não para o perfil',
-      exemplo: 'Audiência: profissionais de saúde em formação.\n'
-             + 'Abordagem: conceito → demonstração → prática → debrief.\n'
-             + 'Terminologia: usar «engenharia de contexto» de forma consistente.\n'
-             + 'Convenção de entrega: materiais versionados com data.' }
+      exemplo: 'Projeto: revisão sistemática sobre telemonitorização na insuficiência cardíaca.\n'
+             + 'Método: segue o PRISMA 2020; risco de viés com RoB 2 para ensaios e ROBINS-I '
+             + 'para estudos não aleatorizados.\n'
+             + 'Neste projeto, trabalha só a partir dos artigos e do protocolo anexados.\n'
+             + 'Audiência: revista internacional com revisão por pares; texto em inglês.\n'
+             + 'Tabelas de extração com uma linha por estudo e a fonte de cada valor.' },
+    { id: 's', letra: 'S', titulo: 'Processo repetível (skill)', camada: 'skill',
+      ajuda: 'Um procedimento que repete muitas vezes e quer feito sempre da mesma maneira. '
+           + 'Primeira linha: quando deve ser usado — é a descrição pela qual o assistente '
+           + 'decide chamá-lo. Linhas seguintes: os passos e o formato do resultado. Uma skill '
+           + 'por processo; para outro processo, guarde esta e recomece.',
+      dica: '1.ª linha: quando usar · depois: os passos',
+      exemplo: 'Usar quando eu colar um artigo científico ou um resumo e pedir leitura crítica.\n'
+             + '1. Identifica a pergunta de investigação no formato PICO.\n'
+             + '2. Classifica o desenho do estudo e indica a lista de verificação que se aplica '
+             + '(CONSORT, STROBE ou PRISMA).\n'
+             + '3. Resume os resultados principais com medida de efeito, intervalo de confiança '
+             + 'e efeito absoluto quando existir.\n'
+             + '4. Separa as limitações que os autores reconhecem das que identificas.\n'
+             + '5. Termina com a aplicabilidade à prática e duas perguntas para discutir com '
+             + 'estudantes.' }
   ];
 
   var estado = {};
@@ -417,15 +545,23 @@
   function montaSecoes() {
     var alvo = $('#secoes');
     SECOES.forEach(function (s) {
-      var sec = cria('div', 'sec');
-      sec.id = 'sec-' + s.id;
+      /* Cada secção é um painel nativo <details>: fechado à partida, abre com clique,
+         Enter ou Espaço, e o leitor de ecrã anuncia o estado sem código extra. */
+      var painel = cria('details', 'sec');
+      painel.id = 'sec-' + s.id;
 
-      var cab = cria('div', 'sec-cab');
+      var cab = cria('summary', 'sec-cab');
       cab.appendChild(txt(cria('span', 'sec-letra'), s.letra));
       var h = cria('h3'); h.id = 'h-' + s.id; txt(h, s.titulo); cab.appendChild(h);
+      cab.appendChild(txt(cria('span', 'sec-estado'), 'por preencher'));
       cab.appendChild(txt(cria('span', 'sec-camada'),
-        s.camada === 'projeto' ? 'instruções de projeto' : 'perfil'));
-      sec.appendChild(cab);
+        s.camada === 'projeto' ? 'instruções de projeto'
+          : s.camada === 'skill' ? 'skill' : 'perfil'));
+      painel.appendChild(cab);
+      painel.addEventListener('toggle', sincronizaAbrirTodas);
+
+      var sec = cria('div', 'sec-corpo');
+      painel.appendChild(sec);
 
       sec.appendChild(txt(cria('p', 'sec-ajuda'), s.ajuda));
 
@@ -443,12 +579,31 @@
 
       var pe = cria('div', 'sec-pe');
       var btn = cria('button', 'exemplo-btn');
+      btn.type = 'button';
       txt(btn, 'Ver exemplo');
       var ex = cria('div', 'exemplo');
+      ex.id = 'ex-' + s.id;
       ex.hidden = true;
-      txt(ex, s.exemplo);
+      btn.setAttribute('aria-expanded', 'false');
+      btn.setAttribute('aria-controls', ex.id);
+      ex.appendChild(document.createTextNode(s.exemplo));
+      var usar = cria('button', 'usar-exemplo');
+      usar.type = 'button';
+      txt(usar, 'Usar como ponto de partida');
+      usar.addEventListener('click', function () {
+        if (ta.value.trim() && !confirm('Substituir o que escreveu na secção ' + s.letra
+            + ' pelo exemplo?')) return;
+        ta.value = s.exemplo;
+        estado[s.id] = s.exemplo;
+        guarda();
+        atualiza();
+        ta.focus();
+      });
+      ex.appendChild(document.createElement('br'));
+      ex.appendChild(usar);
       btn.addEventListener('click', function () {
         ex.hidden = !ex.hidden;
+        btn.setAttribute('aria-expanded', String(!ex.hidden));
         txt(btn, ex.hidden ? 'Ver exemplo' : 'Esconder exemplo');
       });
       pe.appendChild(btn);
@@ -460,8 +615,17 @@
       ul.id = 'av-' + s.id;
       sec.appendChild(ul);
 
-      alvo.appendChild(sec);
+      alvo.appendChild(painel);
     });
+  }
+
+  /* "Abrir todas" / "Fechar todas": um só botão, cujo texto segue o estado real. */
+  function sincronizaAbrirTodas() {
+    var b = $('#btn-abrir-todas');
+    if (!b) return;
+    var todas = $$('#secoes details').every(function (d) { return d.open; });
+    b.setAttribute('aria-expanded', String(todas));
+    txt(b, todas ? 'Fechar todas as secções' : 'Abrir todas as secções');
   }
 
   /* Avisos por secção: corre o motor só sobre aquela secção, para o
@@ -473,14 +637,19 @@
     $('#sec-' + s.id).classList.toggle('preenchida', !!t);
     $('.conta', $('#sec-' + s.id)).textContent =
       t ? contaPalavras(t) + (contaPalavras(t) === 1 ? ' palavra' : ' palavras') : '';
-    if (!t) return;
-    var r = M.analisa(t, { camada: s.camada === 'projeto' ? 'projeto' : 'global' });
+    var estadoCab = $('.sec-estado', $('#sec-' + s.id));
+    if (!t) { estadoCab.textContent = 'por preencher'; return; }
+    /* P e S não são perfil: falar de "este projeto" ou "este artigo" é lá legítimo. */
+    var r = M.analisa(t, { camada: s.camada === 'perfil' ? 'global' : 'projeto' });
     /* Numa secção isolada não faz sentido exigir regra anti-viés nem
        condicionalidade — isso avalia-se no conjunto, não na parte. */
     var ignorar = { 'Sem nenhuma instrução anti-viés': 1, 'Nenhuma regra condicional': 1,
                     'Nenhuma instrução de comportamento': 1 };
-    r.achados.filter(function (a) { return !ignorar[a.titulo]; })
-      .slice(0, 4).forEach(function (a) {
+    var visiveis = r.achados.filter(function (a) { return !ignorar[a.titulo]; });
+    var n = contaPalavras(t);
+    estadoCab.textContent = n + (n === 1 ? ' palavra' : ' palavras')
+      + (visiveis.length ? ' · ' + visiveis.length + (visiveis.length === 1 ? ' aviso' : ' avisos') : '');
+    visiveis.slice(0, 4).forEach(function (a) {
         var li = cria('li', 'g-' + a.gravidade);
         var b = cria('b'); txt(b, a.titulo + ' — ');
         li.appendChild(b);
@@ -501,40 +670,93 @@
      ───────────────────────────────────────────────────────── */
   var MAPA = {
     chatgpt: [
-      { nome: 'Instruções personalizadas', onde: 'Definições → Personalização',
-        fonte: 'perfil',
-        nota: 'Limite indicativo: ~1500 caracteres nos planos gratuitos, ~5000 nos pagos.' },
-      { nome: 'Instruções do projeto', onde: 'dentro de cada Projeto', fonte: 'projeto',
-        nota: 'Mantém o trabalho fechado; considere memória limitada ao projeto.' },
-      { nome: 'O que deixar a memória guardar', onde: 'Definições → Personalização → Memória',
-        fonte: 'memoria',
-        nota: 'A memória serve contexto recorrente — papel, projetos habituais, preferências. '
-            + 'Não serve de registo autoritativo: o que for consequente, vá buscar à fonte.' }
+      { nome: 'Instruções personalizadas', fonte: 'perfil',
+        onde: 'Definições › Personalização › Instruções personalizadas',
+        nota: 'Aplicam-se a todas as conversas. Limite da OpenAI: 1500 caracteres em Free e '
+            + 'Go, 5000 em Plus, Pro, Business, Enterprise e Edu.' },
+      { nome: 'Instruções do projeto', fonte: 'projeto', onde: 'dentro de cada Projeto',
+        nota: 'Só valem dentro do projeto e sobrepõem-se às instruções personalizadas. '
+            + 'Pode escolher memória só do projeto ao criá-lo.' },
+      { nome: 'Skill', fonte: 'skill', onde: 'barra lateral › Plugins',
+        nota: 'A OpenAI anuncia as skills pessoais para os planos Business, Enterprise, '
+            + 'Healthcare e Edu. Noutros planos, guarde este texto nas instruções de um '
+            + 'projeto dedicado a este processo.' },
+      { nome: 'O que deixar a memória guardar', fonte: 'memoria',
+        onde: 'Definições › Personalização › Memória',
+        nota: 'A OpenAI avisa que a memória não retém todos os pormenores e que a informação '
+            + 'sensível fica lá se a partilhar. O chat temporário não personalizado não usa '
+            + 'nem cria memórias; o elemento Fontes, por baixo da resposta, mostra quando o '
+            + 'contexto pessoal foi usado.' }
     ],
     claude: [
-      { nome: 'Instruções para o Claude', onde: 'Definições → perfil', fonte: 'perfil',
-        nota: 'Aplicam-se a todas as conversas da conta.' },
-      { nome: 'Instruções de projeto', onde: 'dentro de cada Projeto', fonte: 'projeto',
-        nota: 'Só valem dentro do projeto, e cada projeto tem espaço de memória próprio.' },
-      { nome: 'Estilo / Skill de comunicação', onde: 'seletor de estilo na conversa',
-        fonte: 'estilo',
-        nota: 'Tom e formato podem sair do perfil para aqui, e ser ligados só quando precisa.' }
+      { nome: 'Instruções para o Claude', fonte: 'perfil',
+        onde: 'Definições › O seu Claude (_Your Claude_) › Instruções (_Instructions_)',
+        nota: 'Aplicam-se a todas as conversas. Na interface antiga o caminho é '
+            + 'Definições › Conta (_Account_). A Anthropic não publica limite de caracteres.' },
+      { nome: 'Instruções de projeto', fonte: 'projeto', onde: 'dentro de cada Projeto',
+        nota: 'Só valem dentro do projeto. O projeto tem memória própria, mas usa também a '
+            + 'memória da conta, a menos que a desligue no projeto (_Use account memory_).' },
+      { nome: 'Skill', fonte: 'skill', onde: 'Personalizar (_Customize_) › Skills',
+        nota: 'A Anthropic recomenda skills para personalizar como o Claude formata e entrega '
+            + 'as respostas. Exige a execução de código ligada. Ficheiro SKILL.md: troque o '
+            + 'nome pelo do processo, em minúsculas e com hífenes.' },
+      { nome: 'O que deixar a memória guardar', fonte: 'memoria',
+        onde: 'Definições › O seu Claude (_Your Claude_) › A sua memória (_Your memory_) › Gerir (_Manage_)',
+        nota: 'Por omissão, o Claude não guarda temas sensíveis, como a saúde. Mantenha '
+            + 'desligada a opção de incluir temas sensíveis (_Include sensitive topics in memory_). Para uma conversa '
+            + 'sem memória, use a conversa incógnita (ícone do fantasma).' }
+    ],
+    gemini: [
+      { nome: 'Instruções para o Gemini', fonte: 'perfil',
+        onde: 'Definições › Contexto pessoal › Instruções para o Gemini (_Your instructions for Gemini_)',
+        nota: 'Só em contas Google pessoais; não existe em contas de trabalho, de escola ou '
+            + 'supervisionadas. A Google não publica limite de caracteres, mas as instruções '
+            + 'expiram ao fim de 18 meses: reveja antes disso.' },
+      { nome: 'Contexto de projeto', fonte: 'projeto', onde: 'sem equivalente a Projetos',
+        nota: 'Os Gems passaram a skills a 17/11/2026 e são removidos a 17/12/2026. Para um '
+            + 'trabalho delimitado, transforme este texto numa skill ou cole-o no início da '
+            + 'conversa.' },
+      { nome: 'Skill', fonte: 'skill', onde: 'Personalizar (_Customize_) › Skills',
+        nota: 'Disponível para contas pessoais de maiores de 18 anos; nas contas Workspace '
+            + 'chega em 2027. Chama-se na caixa de mensagem com «/», que a Google está a passar para «@».' },
+      { nome: 'O que deixar a memória guardar', fonte: 'memoria',
+        onde: 'Definições › Contexto pessoal › Memória',
+        nota: 'A memória usa conversas anteriores e depende da Atividade nas Apps Gemini. '
+            + 'Para uma conversa que não fica no histórico nem personaliza, use a conversa '
+            + 'temporária.' }
     ],
     neutro: [
       { nome: 'Camada global', onde: 'o que vale em qualquer conversa', fonte: 'perfil', nota: '' },
-      { nome: 'Camada de projeto', onde: 'o que vale dentro de um trabalho', fonte: 'projeto', nota: '' }
+      { nome: 'Camada de projeto', onde: 'o que vale dentro de um trabalho', fonte: 'projeto', nota: '' },
+      { nome: 'Camada de skill', onde: 'um processo, chamado só quando é preciso', fonte: 'skill', nota: '' }
     ]
   };
+
+  /* Esqueleto de SKILL.md a partir da secção S: a primeira linha é a
+     descrição (o que faz o assistente decidir usar a skill), o resto são
+     as instruções. O nome fica genérico de propósito — o formando escolhe. */
+  function textoSkill() {
+    var t = estado.s.trim();
+    if (!t) return '';
+    var linhas = t.split('\n');
+    var descricao = linhas.shift().trim().replace(/\s+/g, ' ');
+    var corpo = linhas.join('\n').trim();
+    return '---\n'
+         + 'name: o-meu-processo\n'
+         + 'description: ' + descricao + '\n'
+         + '---\n\n'
+         + (corpo || '(descreva aqui os passos e o formato do resultado)');
+  }
 
   function conteudoPara(fonte) {
     if (fonte === 'perfil') return textoPerfil();
     if (fonte === 'projeto') return textoProjeto();
-    if (fonte === 'estilo') return estado.b.trim();
+    if (fonte === 'skill') return fornAtual === 'neutro' ? estado.s.trim() : textoSkill();
     if (fonte === 'memoria') {
-      return 'Deixar guardar: papel profissional, domínio, preferências de comunicação e '
-           + 'convenções de trabalho recorrentes.\n'
-           + 'Não deixar guardar: casos concretos, dados de doentes, identificadores '
-           + 'pessoais, prazos e detalhes de tarefas isoladas.\n'
+      return 'Deixar guardar: papel profissional, áreas de ensino e de investigação, '
+           + 'preferências de comunicação e convenções de trabalho recorrentes.\n'
+           + 'Não deixar guardar: casos concretos, dados de doentes ou de estudantes, '
+           + 'identificadores pessoais, prazos e detalhes de tarefas isoladas.\n'
            + 'Rever o que está guardado de três em três meses, ou ao mudar de funções.';
     }
     return '';
@@ -549,7 +771,7 @@
       var caixa = cria('div', 'bloco');
       var cab = cria('div', 'bloco-cab');
       var h = cria('h4'); txt(h, b.nome); cab.appendChild(h);
-      cab.appendChild(txt(cria('span', 'onde2'), b.onde));
+      cab.appendChild(rico(cria('span', 'onde2'), b.onde));
       var conteudo = conteudoPara(b.fonte);
       var pid = 'saida-' + fornAtual + '-' + i;
       if (conteudo) {
@@ -567,23 +789,36 @@
       } else {
         caixa.appendChild(txt(cria('div', 'vazio2'),
           b.fonte === 'projeto' ? 'Preencha a secção P se tiver um projeto delimitado.'
+          : b.fonte === 'skill' ? 'Preencha a secção S se tiver um processo que repete.'
                                 : 'Ainda sem conteúdo — preencha as secções acima.'));
       }
       if (b.nota) {
         var n = cria('div', 'vazio2');
         n.style.borderTop = '1px solid #EEE';
-        txt(n, b.nota);
+        rico(n, b.nota);
         caixa.appendChild(n);
       }
       alvo.appendChild(caixa);
     });
+    estadoPerfil();
+  }
+
+  /* Estado do perfil junto aos botões, onde se decide avaliar ou guardar. */
+  function estadoPerfil() {
+    var el = $('#estado-perfil');
     var total = textoPerfil();
-    if (total) {
-      var res = cria('p', 'section-note');
-      txt(res, 'Perfil: ' + contaPalavras(total) + ' palavras, ' + total.length
-             + ' caracteres. O exercício pede no máximo 300 palavras.');
-      alvo.appendChild(res);
-    }
+    el.textContent = '';
+    if (!total) return;
+    var p = contaPalavras(total);
+    var b = cria('b');
+    txt(b, 'Perfil: ' + p + ' palavras, ' + total.length + ' caracteres.');
+    el.appendChild(b);
+    el.appendChild(document.createTextNode(
+      (p > 300 ? ' Passa as 300 palavras do exercício.' : ' Dentro das 300 palavras do exercício.')
+      + (total.length > 1500
+         ? ' Não cabe nos 1500 caracteres do ChatGPT Free e Go: nesses planos, corte ou passe '
+           + 'para a secção S o que é um processo e não uma preferência.'
+         : '')));
   }
 
   /* ─────────────────────────────────────────────────────────
@@ -659,11 +894,11 @@
           link.href = a.fonte.url;
           link.target = '_blank';
           link.rel = 'noopener';
-          txt(link, a.fonte.rotulo);
+          rico(link, a.fonte.rotulo);
           f.appendChild(link);
           c.appendChild(f);
         } else if (a.fonte) {
-          c.appendChild(txt(cria('p', 'fonte'), 'Fonte: ' + a.fonte.rotulo));
+          c.appendChild(rico(cria('p', 'fonte'), 'Fonte: ' + a.fonte.rotulo));
         }
         alvo.appendChild(c);
       });
@@ -680,7 +915,7 @@
       orcamento: parseInt($('#plano').value, 10)
     });
     desenhaResultado(r);
-    if (!r.vazio) $('#resultado').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!r.vazio) $('#resultado').scrollIntoView({ behavior: semMovimento ? 'auto' : 'smooth', block: 'start' });
   }
 
   /* ─────────────────────────────────────────────────────────
@@ -720,6 +955,7 @@
     copiaDe(b.getAttribute('data-copiar')).then(function () {
       var antes = b.textContent;
       b.textContent = 'Copiado';
+      $('#anuncio').textContent = 'Copiado para a área de transferência.';
       setTimeout(function () { b.textContent = antes; }, 1600);
     }, function () {
       b.textContent = 'Copie à mão';
@@ -737,6 +973,38 @@
       montaSaida();
     });
   });
+
+  /* Separadores com teclado: setas, Início e Fim; só o selecionado entra na ordem Tab. */
+  function tecladoSeparadores(lista) {
+    function sincroniza() {
+      lista().forEach(function (b) {
+        b.tabIndex = b.getAttribute('aria-selected') === 'true' ? 0 : -1;
+      });
+    }
+    sincroniza();
+    lista().forEach(function (b, i) {
+      b.addEventListener('click', function () { setTimeout(sincroniza, 0); });
+      b.addEventListener('keydown', function (ev) {
+        var bs = lista(), j = null;
+        if (ev.key === 'ArrowRight') j = (i + 1) % bs.length;
+        else if (ev.key === 'ArrowLeft') j = (i - 1 + bs.length) % bs.length;
+        else if (ev.key === 'Home') j = 0;
+        else if (ev.key === 'End') j = bs.length - 1;
+        if (j === null) return;
+        ev.preventDefault();
+        bs[j].click();
+        bs[j].focus();
+      });
+    });
+  }
+  $('#btn-abrir-todas').addEventListener('click', function () {
+    var abrir = this.getAttribute('aria-expanded') !== 'true';
+    $$('#secoes details').forEach(function (d) { d.open = abrir; });
+    sincronizaAbrirTodas();
+  });
+
+  tecladoSeparadores(function () { return $$('.modo'); });
+  tecladoSeparadores(function () { return $$('.aba'); });
 
   $('#btn-analisar').addEventListener('click', analisaAgora);
   $('#avaliar-texto').addEventListener('input', function () {
@@ -802,10 +1070,10 @@
       if (f.url) {
         var a = cria('a');
         a.href = f.url; a.target = '_blank'; a.rel = 'noopener';
-        txt(a, f.rotulo);
+        rico(a, f.rotulo);
         li.appendChild(a);
       } else {
-        txt(li, f.rotulo);
+        rico(li, f.rotulo);
       }
       ul.appendChild(li);
     });

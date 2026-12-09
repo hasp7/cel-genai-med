@@ -13,39 +13,67 @@
   /* ─────────────────────────────────────────────────────────────
      Fontes. Cada regra aponta para a fonte que a justifica, para que
      o diagnóstico nunca seja uma opinião anónima da ferramenta.
-     Levantadas a 2026-09-18.
+     Só documentação dos próprios fornecedores; o que não tem fonte de
+     fornecedor aponta para a rubrica do capítulo do curso.
+     Levantadas a 2026-09-18; revistas a 2026-12-09.
      ───────────────────────────────────────────────────────────── */
   var FONTES = {
     claudePerso: {
       id: 'claudePerso',
-      rotulo: 'Anthropic — Understanding Claude’s personalization features',
+      rotulo: 'Anthropic — Funcionalidades de personalização do Claude (_Understanding Claude’s personalization features_)',
       url: 'https://support.claude.com/en/articles/10185728-understanding-claude-s-personalization-features'
     },
     claudeMem: {
       id: 'claudeMem',
-      rotulo: 'Anthropic — Use Claude’s chat search and memory',
+      rotulo: 'Anthropic — Pesquisa de conversas e memória do Claude (_Use Claude’s chat search and memory_)',
       url: 'https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context'
+    },
+    claudeSkills: {
+      id: 'claudeSkills',
+      rotulo: 'Anthropic — O que são skills (_What are skills?_)',
+      url: 'https://support.claude.com/en/articles/12512176-what-are-skills'
     },
     openaiPerso: {
       id: 'openaiPerso',
-      rotulo: 'OpenAI Academy — Personalizing ChatGPT',
+      rotulo: 'OpenAI Academy — Personalizar o ChatGPT (_Personalizing ChatGPT_)',
       url: 'https://openai.com/academy/personalization/'
+    },
+    openaiCI: {
+      id: 'openaiCI',
+      rotulo: 'OpenAI — Instruções personalizadas do ChatGPT (_ChatGPT custom instructions_)',
+      url: 'https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions'
+    },
+    openaiMem: {
+      id: 'openaiMem',
+      rotulo: 'OpenAI — Perguntas frequentes sobre a memória (_Memory FAQ_)',
+      url: 'https://help.openai.com/en/articles/8590148-memory-faq'
     },
     openaiProj: {
       id: 'openaiProj',
-      rotulo: 'OpenAI — Projects in ChatGPT',
+      rotulo: 'OpenAI — Projetos no ChatGPT (_Projects in ChatGPT_)',
       url: 'https://help.openai.com/en/articles/10169521-projects-in-chatgpt'
+    },
+    geminiCtx: {
+      id: 'geminiCtx',
+      rotulo: 'Google — Instruções para o Gemini (contexto pessoal)',
+      url: 'https://support.google.com/gemini/answer/16598625?hl=pt'
+    },
+    geminiSkills: {
+      id: 'geminiSkills',
+      rotulo: 'Google — Gems passam a skills',
+      url: 'https://support.google.com/gemini/answer/18560919?hl=pt'
     },
     capitulo: {
       id: 'capitulo',
-      rotulo: 'GenAI Saúde — Personalização e Contexto Persistente (cap. do curso)',
+      rotulo: 'GenAI Saúde — Personalização e Contexto Persistente (rubrica do capítulo do curso, sem fonte de fornecedor)',
       url: ''
     }
   };
 
-  /* Limites de caracteres das instruções personalizadas do ChatGPT.
-     Indicativos: variam por plano e a OpenAI altera-os sem aviso. */
-  var ORCAMENTO = { livre: 1500, pago: 5000 };
+  /* Limites de caracteres das instruções personalizadas do ChatGPT, segundo a
+     OpenAI: 1500 em Free e Go, 5000 em Plus, Pro, Business, Enterprise e Edu.
+     A Anthropic e a Google não publicam limite (0 = sem limite publicado). */
+  var ORCAMENTO = { livre: 1500, pago: 5000, semLimite: 0 };
 
   /* ─────────────────────────────────────────────────────────────
      Dimensões da rubrica (0–2 cada, máximo 16).
@@ -147,7 +175,8 @@
   var MARCAS_VAGAS = [
     'se profissional', 'sê profissional', 'se claro', 'sê claro', 'de qualidade',
     'bem feito', 'o melhor possivel', 'otimizado', 'eficiente', 'adequado',
-    'apropriado', 'relevante', 'interessante', 'util', 'boa resposta',
+    /* \b: "util" não pode apanhar "utilizadora", nem "relevante" apanhar "irrelevante". */
+    'apropriado', '\\brelevante', 'interessante', '\\butil\\b', 'boa resposta',
     'respostas boas', 'de forma correta', 'como deve ser', 'com rigor',
     'inteligente', 'criativo', 'natural'
   ];
@@ -286,10 +315,11 @@
           dimensao: 'relevancia', gravidade: 'aviso',
           titulo: 'Biografia sem consequência para a resposta',
           excerto: s.texto.trim(), inicio: s.inicio, fim: s.fim,
-          porque: 'A documentação da Anthropic descreve as instruções de perfil como o sítio '
-                + 'das abordagens e métodos preferidos, dos termos que usa e dos cenários '
-                + 'típicos — não do percurso pessoal. Uma linha que não altera nenhuma '
-                + 'resposta ocupa orçamento de contexto e não devolve nada.',
+          porque: 'A Anthropic indica para as instruções de perfil as abordagens e métodos '
+                + 'preferidos, os termos e conceitos que usa, os cenários típicos e instruções '
+                + 'gerais de comunicação — não o percurso pessoal. A OpenAI pede o mesmo: '
+                + 'preferências estáveis (papel, tom, formatos). Uma linha que não altera '
+                + 'nenhuma resposta ocupa espaço e não devolve nada.',
           correcao: 'Pergunte "que resposta muda por causa desta linha?". Se não houver '
                   + 'resposta, corte. Se houver, escreva a consequência em vez do facto: '
                   + 'em vez de "tenho 15 anos de experiência", escreva "assume literacia '
@@ -324,9 +354,10 @@
           dimensao: 'estabilidade', gravidade: 'critico',
           titulo: 'Conteúdo com prazo de validade',
           excerto: s.texto.trim(), inicio: s.inicio, fim: s.fim,
-          porque: 'A OpenAI descreve a memória como útil para contexto recorrente — papel, '
-                + 'projetos habituais, preferências — e o prompt como o sítio da tarefa '
-                + 'concreta. Uma referência a uma data, a um prazo ou a "hoje" deixa de ser '
+          porque: 'A OpenAI recomenda usar as instruções para preferências estáveis (papel, '
+                + 'tom, formatos) e o prompt da conversa para a tarefa concreta, e não guardar '
+                + 'pormenores pontuais. A Google faz expirar as instruções do Gemini ao fim de '
+                + '18 meses. Uma referência a uma data, a um prazo ou a "hoje" deixa de ser '
                 + 'verdadeira depressa, e passa a enviesar respostas sem ninguém dar por isso.',
           correcao: 'Tire esta linha do que persiste e ponha-a no prompt da conversa onde '
                   + 'for precisa. Se o que quer guardar é o padrão e não o caso, escreva o '
@@ -372,15 +403,16 @@
             dimensao: 'ambito', gravidade: 'critico',
             titulo: 'Contexto de projeto dentro da configuração global',
             excerto: s.texto.trim(), inicio: s.inicio, fim: s.fim,
-            porque: 'Os dois fornecedores separam explicitamente as camadas: a Anthropic diz '
-                  + 'para usar instruções de perfil para definições que valem para todas as '
+            porque: 'Os fornecedores separam explicitamente as camadas: a Anthropic diz para '
+                  + 'usar instruções de perfil para definições que valem para todas as '
                   + 'conversas e instruções de projeto quando o contexto é de um projeto; a '
-                  + 'OpenAI desenha os projetos para manter conversas, ficheiros e instruções '
-                  + 'juntos, com memória limitada ao próprio projeto. Uma linha de projeto no '
-                  + 'perfil contamina trabalho que nada tem a ver.',
-            correcao: 'Mova esta linha para as instruções do projeto respetivo — '
-                    + '"Instruções de Projeto" no Claude, instruções do projeto no ChatGPT. '
-                    + 'No perfil fica só o que é verdade em qualquer conversa.',
+                  + 'OpenAI junta num projeto as conversas, os ficheiros e as instruções, e as '
+                  + 'instruções do projeto sobrepõem-se às instruções personalizadas. Uma linha '
+                  + 'de projeto no perfil contamina trabalho que nada tem a ver.',
+            correcao: 'Mova esta linha para a secção P e daí para as instruções do projeto — '
+                    + 'no Claude e no ChatGPT, dentro do Projeto; no Gemini, que não tem '
+                    + 'projetos, para uma skill. No perfil fica só o que é verdade em qualquer '
+                    + 'conversa.',
             fonte: FONTES.claudePerso
           }));
         }
@@ -476,8 +508,11 @@
           titulo: 'Informação de doente em contexto persistente',
           excerto: s.texto.trim(), inicio: s.inicio, fim: s.fim,
           porque: 'Persistir dados de terceiros levanta, de uma vez, problemas de base legal, '
-                + 'de proveniência, de atualidade e de controlo de acesso — e a interface não '
-                + 'lhe mostra quando é que essa informação está a ser usada numa resposta.',
+                + 'de proveniência, de atualidade e de controlo de acesso. Os fornecedores '
+                + 'tratam a saúde como tema sensível: a Anthropic não guarda temas de saúde na '
+                + 'memória por omissão, e a OpenAI avisa que a informação sensível fica na '
+                + 'memória se a partilhar. Escrever o caso nas instruções passa por cima dessas '
+                + 'salvaguardas e fá-lo entrar em todas as conversas.',
           correcao: 'Persista a preferência, não o doente. Guarde o método — "ao discutir '
                   + 'casos clínicos, distingue factos documentados de inferência" — e forneça '
                   + 'o caso na conversa, quando for preciso, pelo canal que a sua instituição '
@@ -492,8 +527,8 @@
           excerto: s.texto.trim(), inicio: s.inicio, fim: s.fim,
           porque: 'A Anthropic documenta que há categorias que nunca são guardadas em '
                 + 'memória, mesmo que o utilizador peça — números de identificação emitidos '
-                + 'pelo Estado, registo criminal, números de conta bancária e situação '
-                + 'migratória. Escrever isto nas instruções contorna essa proteção e coloca-o '
+                + 'pelo Estado, antecedentes criminais, números de contas financeiras e '
+                + 'situação migratória. Escrever isto nas instruções contorna essa proteção e coloca-o '
                 + 'num campo que não foi desenhado para o guardar.',
           correcao: 'Retire o identificador. Se o número for preciso para uma tarefa, '
                   + 'forneça-o nessa conversa e não na configuração permanente.',
@@ -506,25 +541,35 @@
 
   function verManutencao(texto, segs, ctx) {
     var out = [], n = texto.length;
-    var limite = ctx.orcamento || ORCAMENTO.pago;
-    if (n > limite) {
+    var limite = ctx.orcamento;
+    if (limite > 0 && n > limite) {
       out.push(achado({
         dimensao: 'manutencao', gravidade: 'critico',
         titulo: 'Excede o orçamento de caracteres (' + n + ' de ' + limite + ')',
-        porque: 'As instruções personalizadas do ChatGPT têm limite de caracteres — cerca de '
-              + ORCAMENTO.livre + ' nos planos gratuitos e ' + ORCAMENTO.pago + ' nos pagos. '
+        porque: 'No ChatGPT, as instruções personalizadas aceitam até ' + ORCAMENTO.livre
+              + ' caracteres nos planos Free e Go e ' + ORCAMENTO.pago + ' nos restantes. '
               + 'Acima disso não cabe, e mesmo abaixo o texto longo tende a contradizer-se.',
         correcao: 'Corte pela ordem: primeiro a biografia, depois o que é de projeto, depois '
                 + 'as regras que nunca verificou fazerem diferença.',
-        fonte: FONTES.openaiPerso
+        fonte: FONTES.openaiCI
       }));
-    } else if (n > limite * 0.8) {
+    } else if (limite > 0 && n > limite * 0.8) {
       out.push(achado({
         dimensao: 'manutencao', gravidade: 'nota',
         titulo: 'Perto do limite (' + n + ' de ' + limite + ')',
         porque: 'Ainda cabe, mas sobra pouca margem para acrescentar o que faltar.',
         correcao: 'Vale a pena rever agora o que já não usa.',
-        fonte: FONTES.openaiPerso
+        fonte: FONTES.openaiCI
+      }));
+    } else if (!limite && n > 3000) {
+      out.push(achado({
+        dimensao: 'manutencao', gravidade: 'nota',
+        titulo: 'Texto longo (' + n + ' caracteres)',
+        porque: 'A Anthropic e a Google não publicam limite para as instruções, mas um '
+              + 'perfil longo é difícil de auditar e tende a acumular regras incompatíveis.',
+        correcao: 'Passe para a secção S o que é um processo que se repete, e para a secção P '
+                + 'o que é de um trabalho delimitado.',
+        fonte: FONTES.capitulo
       }));
     }
     /* Duplicação: segmentos com forte sobreposição de vocabulário. */
@@ -712,7 +757,8 @@
     texto = String(texto == null ? '' : texto);
     var ctx = {
       camada: (opcoes && opcoes.camada) || 'global',
-      orcamento: (opcoes && opcoes.orcamento) || ORCAMENTO.pago
+      orcamento: (opcoes && typeof opcoes.orcamento === 'number' && !isNaN(opcoes.orcamento))
+        ? opcoes.orcamento : ORCAMENTO.pago
     };
     var segs = segmenta(texto);
     var achados = [], sinais = {};
@@ -768,7 +814,7 @@
   function promptAuditoria(texto, resultado) {
     var linhas = [];
     linhas.push('Preciso que audites um texto que tenciono usar como contexto persistente '
-              + 'num assistente de IA (instruções de perfil / instruções personalizadas).');
+              + 'num assistente de IA (instruções de perfil no Claude, instruções personalizadas no ChatGPT ou instruções para o Gemini).');
     linhas.push('');
     linhas.push('Não reescrevas já. Primeiro avalia, com a rubrica abaixo, e justifica cada nota.');
     linhas.push('');
