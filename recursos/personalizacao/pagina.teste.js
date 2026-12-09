@@ -41,9 +41,11 @@ function check(nome, cond, extra) {
   if (!cond) erros.push(nome);
 }
 
-check('7 secções construídas', $$('.sec').length === 7, $$('.sec').length);
-check('textareas presentes', $$('.sec textarea').length === 7);
-check('blocos de saída ChatGPT', $$('#saida .bloco').length === 3, $$('#saida .bloco').length);
+check('8 secções construídas (A–F, P, S)', $$('.sec').length === 8, $$('.sec').length);
+check('textareas presentes', $$('.sec textarea').length === 8);
+check('blocos de saída ChatGPT', $$('#saida .bloco').length === 4, $$('#saida .bloco').length);
+check('quatro abas de fornecedor', $$('.aba').length === 4, $$('.aba').length);
+check('fontes incluem Google', $$('#lista-fontes li').some(li => li.textContent.startsWith('Google')));
 check('lista de fontes preenchida', $$('#lista-fontes li').length >= 4);
 check('camada 2 escondida no arranque', $('#camada2').hidden);
 
@@ -60,6 +62,34 @@ $$('.aba').find(a => a.getAttribute('data-forn') === 'claude').dispatchEvent(new
 check('aba Claude muda os blocos',
   $$('#saida .bloco-cab h4').map(h=>h.textContent).join('|').includes('Instruções para o Claude'),
   $$('#saida .bloco-cab h4').map(h=>h.textContent).join('|'));
+check('caminho do Claude atualizado (Your Claude)',
+  $$('#saida .onde2').some(e => e.textContent.includes('Your Claude')));
+check('Claude sem seletor de estilo', !d.querySelector('#saida').textContent.includes('seletor de estilo'));
+
+// secção S vira SKILL.md
+const ts = $('#ta-s');
+ts.value = 'Usar quando eu colar um artigo e pedir leitura crítica.\n1. Identifica a pergunta PICO.';
+ts.dispatchEvent(new w.Event('input'));
+const skillPre = $$('#saida pre').map(p => p.textContent).find(t => t.startsWith('---'));
+check('skill sai como SKILL.md com descrição',
+  !!skillPre && skillPre.includes('description: Usar quando eu colar') && skillPre.includes('name: '),
+  skillPre);
+check('skill não entra no perfil', !($('#saida pre')||{textContent:''}).textContent.startsWith('---')
+  && !($('#saida pre')||{textContent:''}).textContent.includes('PICO'));
+
+// Gemini
+$$('.aba').find(a => a.getAttribute('data-forn') === 'gemini').dispatchEvent(new w.Event('click'));
+const hGem = $$('#saida .bloco-cab h4').map(h=>h.textContent).join('|');
+check('aba Gemini com instruções e skill', hGem.includes('Instruções para o Gemini') && hGem.includes('Skill'), hGem);
+check('Gemini avisa expiração de 18 meses', d.querySelector('#saida').textContent.includes('18 meses'));
+
+// orçamento sem limite publicado (Claude/Gemini) não dá achado de limite
+$('#plano').value = '0';
+$('#avaliar-texto').value = 'Separa evidência de inferência. '.repeat(60);
+$('#btn-analisar').dispatchEvent(new w.Event('click'));
+check('sem limite publicado não acusa orçamento',
+  !$$('#resultado .achado h4').some(h => /orçamento|limite/.test(h.textContent)));
+$('#plano').value = '5000';
 
 // avaliar
 $('#avaliar-texto').value = `Sou médico de família.

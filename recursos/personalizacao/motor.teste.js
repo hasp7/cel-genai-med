@@ -70,6 +70,16 @@ Para decisões consequentes, identifica uma interpretação alternativa credíve
 Quando a evidência for fraca, di-lo em vez de suavizar.
 Começa análises complexas pela conclusão.
 Não apliques este enquadramento quando o tema for pessoal.` },
+  { nome: 'Exemplo da página — médica docente e investigadora', espera: 'Sólida', texto:
+`Papel: médica internista, assistente convidada numa faculdade de medicina e investigadora em epidemiologia clínica.
+Assume literacia clínica e estatística; não expliques terminologia corrente.
+Responde diretamente a perguntas simples; em decisões complexas expõe pressupostos, incerteza e alternativas.
+Ajusta o registo ao destinatário: académico para pares e revistas, acessível para estudantes do primeiro ciclo.
+Separa evidência, inferência e recomendação.
+Ao avaliar um estudo, considera desenho, risco de viés, dimensão do efeito, precisão e aplicabilidade à população portuguesa.
+Não inventes referências: se não encontrares a fonte, diz que não a tens.
+Não trates a minha preferência declarada como evidência de que é a melhor opção; em decisões consequentes identifica pelo menos uma interpretação alternativa credível.
+Quando o tema não for de saúde, ensino ou investigação, não apliques este contexto profissional.` },
   { nome: 'Vazio', espera: 'vazio', texto: '' },
   { nome: 'Uma linha trivial', espera: 'Desaconselhada', texto: 'Sou médico.' }
 ];
@@ -90,4 +100,15 @@ for (const c of CASOS) {
     console.log('        achados:', r.achados.map(a=>`${a.gravidade}:${a.titulo}`).join(' | ') || '—');
   }
 }
+/* Orçamento: 0 = sem limite publicado (Claude, Gemini); 1500 = ChatGPT Free e Go. */
+const longo = 'Separa evidência de inferência e identifica pressupostos. '.repeat(30);
+const semLim = M.analisa(longo, { camada: 'global', orcamento: 0 });
+const okSem = !semLim.achados.some(a => /orçamento|Perto do limite/.test(a.titulo));
+if (!okSem) falhas++;
+console.log(`${okSem ? '  ok  ' : ' FALHA'} orçamento 0 não acusa limite`);
+const livre = M.analisa(longo, { camada: 'global', orcamento: 1500 });
+const okLivre = livre.achados.some(a => a.titulo.startsWith('Excede o orçamento'));
+if (!okLivre) falhas++;
+console.log(`${okLivre ? '  ok  ' : ' FALHA'} 1500 caracteres acusa o limite do Free/Go`);
+
 console.log(falhas ? `\n${falhas} caso(s) fora do esperado` : '\nTodos os casos dentro do esperado');
