@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A evolução dos chatbots — mapa · GenAI:med</title>
-<meta name="description" content="Mapa interativo dos chatbots e dos modelos de IA, de 2022 a 2026: que empresa faz o quê, que modelos são fechados e quais são abertos, e quem chegou primeiro a cada capacidade. Material de apoio do curso GenAI:med da Ciência e Letras.">
+<title>A evolução dos chatbots — mapa · Cursos CeL</title>
+<meta name="description" content="Mapa interativo dos chatbots e dos modelos de IA, de 2022 a 2026: que empresa faz o quê, que modelos são fechados e quais são abertos, e quem chegou primeiro a cada capacidade. Material de apoio dos cursos GenAI da Ciência e Letras.">
 <meta name="color-scheme" content="light dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,7 +46,7 @@ html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--surface); color: var(--ink);
        font: 400 1rem/1.6 var(--f-body); }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
-@media (max-width: 640px) { .wrap { padding: 0 16px; } :root { --lane: 116px; --col: 38px; } }
+@media (max-width: 640px) { .wrap { padding: 0 16px; } :root { --lane: 116px; --col: 38px; } .lede { font-size: 1rem; } }
 a { color: var(--primary); }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -71,13 +71,13 @@ a { color: var(--primary); }
            color: var(--accent); margin: 0 0 14px; }
 h1 { font: 700 clamp(2.3rem, 5.4vw, 4rem)/1.04 var(--f-head); letter-spacing: -.03em;
      color: var(--primary); margin: 0 0 18px; max-width: 16ch; }
-.lede { font-size: 1.125rem; max-width: 62ch; margin: 0 0 10px; color: var(--ink); }
-.meta { font-size: .875rem; color: var(--ink-2); margin: 0; max-width: 70ch; }
+.lede { font-size: 1.125rem; margin: 0 0 10px; color: var(--ink); text-align: justify; hyphens: auto; -webkit-hyphens: auto; text-wrap: pretty; }
+.meta { font-size: .875rem; color: var(--ink-2); margin: 0; text-align: justify; hyphens: auto; -webkit-hyphens: auto; text-wrap: pretty; }
 h2 { font: 600 1.5rem/1.2 var(--f-head); letter-spacing: -.01em; color: var(--primary); margin: 0; }
 
 /* ── Quem é quem ───────────────────────────────────────────────────────── */
 .quem { padding: 8px 0 48px; }
-.quem > .wrap > p { color: var(--ink-2); max-width: 70ch; margin: 8px 0 22px; }
+.quem > .wrap > p { color: var(--ink-2); margin: 8px 0 22px; text-align: justify; hyphens: auto; -webkit-hyphens: auto; text-wrap: pretty; }
 .camadas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 0 0 22px;
            border-top: 3px solid var(--primary); }
 .camada { padding: 14px 20px 4px 0; }
@@ -129,7 +129,7 @@ h2 { font: 600 1.5rem/1.2 var(--f-head); letter-spacing: -.01em; color: var(--pr
        transition: background .15s, color .15s, border-color .15s; }
 .fio:hover { border-color: var(--accent); }
 .fio[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: var(--plot); }
-.manchete { margin: 4px 0 14px; max-width: 78ch; font-size: 1.0625rem; line-height: 1.55; min-height: 3.1em; }
+.manchete { margin: 4px 0 14px; font-size: 1.0625rem; line-height: 1.55; min-height: 3.1em; text-align: justify; hyphens: auto; -webkit-hyphens: auto; text-wrap: pretty; }
 .manchete b { font-family: var(--f-head); font-weight: 700; color: var(--primary); }
 .manchete .def { display: block; font-size: .875rem; color: var(--ink-2); margin-top: 4px; }
 .legenda { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 12px; }
@@ -320,7 +320,7 @@ footer img { height: 32px; opacity: .8; }
     <a href="../">Versão em lista</a>
   </nav>
   <div class="accent-line entra-linha"></div>
-  <p class="eyebrow">GenAI:med · bloco 1.2</p>
+  <p class="eyebrow">Cursos CeL · GenAI</p>
   <h1>A evolução dos chatbots</h1>
   <p class="lede" id="lede"></p>
   <p class="meta">Atualizado a <span id="atualizado"></span>. As entradas com <em>fonte</em> remetem para o anúncio oficial do fabricante. A classificação por camadas e por fios temáticos é da CeL, feita a partir de cada entrada.</p>
@@ -330,7 +330,7 @@ footer img { height: 32px; opacity: .8; }
 <section class="quem" aria-labelledby="t-quem">
   <div class="wrap">
     <h2 id="t-quem">Quem é quem</h2>
-    <p>O chatbot é a aplicação que se usa. Por baixo corre um modelo, e é o modelo que escreve as respostas. A mesma empresa costuma fazer as duas coisas, e muitas vezes com o mesmo nome — daí a confusão.</p>
+    <p>O chatbot é a aplicação que se usa. Por baixo corre um modelo, e é o modelo que escreve as respostas. A mesma empresa costuma fazer as duas coisas e, por vezes, dá-lhes o mesmo nome: Gemini é o chatbot da Google e também a família de modelos que corre por baixo dele; com o Claude e o Grok passa-se o mesmo.</p>
     <div class="camadas" id="camadas"></div>
     <table class="tabela" id="tabela"></table>
     <div class="ideias" id="ideias"></div>
@@ -380,7 +380,7 @@ footer img { height: 32px; opacity: .8; }
 
 <footer class="wrap">
   <img src="../../../shared/logo-cel-horizontal.svg" alt="Ciência e Letras">
-  <span>GenAI:med · bloco 1.2 — Introdução à IA, LLMs e IA Generativa</span>
+  <span>Cursos CeL · GenAI — Introdução à IA, LLMs e IA Generativa</span>
 </footer>
 
 <!-- Base de conhecimento partilhada com a versão em lista e com hasp7/cel-ulsba -->
