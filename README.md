@@ -24,6 +24,7 @@ desde 2026-11-14) e a linha ULSBA. 30 horas e 8 sessões cada.
 | `shared/edicoes.js` | Dados das edições que alimentam a linha temporal e os próximos blocos |
 | `aula-N/` | Deck de um bloco (`index.html`, reveal.js). `aula-1/` é o bloco **1.1**. Os decks dos blocos seguintes não são publicados aqui (decisão do Hélder, 2026-11-03) |
 | `shared/` | `cel-base.css` (identidade dos decks), `landing.css`, logótipo |
+| `recursos/timeline-chatbots/` | A evolução dos chatbots, trimestre a trimestre, em lista. `v.1.uiux/` é a mesma informação em mapa: produtos × trimestres, fios temáticos com a ordem de chegada, e o percurso com régua. **Os dados (`ITEMS`, `COR`, `NOME`, `TIPO`) são cópias exatas** nas duas páginas daqui e na do `hasp7/cel-ulsba`: atualizar as três juntas |
 | `versions/` | Snapshots congelados por edição — não se mexe depois de criados |
 | `VERSIONS.md` | O que mudou entre versões, e que edição viu o quê |
 
