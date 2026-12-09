@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A evolução dos chatbots — mapa · GenAI:med</title>
-<meta name="description" content="Mapa interativo da evolução dos principais chatbots, de 2022 a 2026: quem chegou primeiro a cada capacidade, e quem foi atrás. Material de apoio do curso GenAI:med da Ciência e Letras.">
+<meta name="description" content="Mapa interativo dos chatbots e dos modelos de IA, de 2022 a 2026: que empresa faz o quê, que modelos são fechados e quais são abertos, e quem chegou primeiro a cada capacidade. Material de apoio do curso GenAI:med da Ciência e Letras.">
 <meta name="color-scheme" content="light dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,14 +13,15 @@
 /* ── Tokens ─────────────────────────────────────────────────────────────
    Paleta CeL (claude/design-md/cel). O texto secundário usa #56616C, um
    escurecimento da ardósia #74808D: a ardósia dá 3,63:1 sobre #F3F3F3 e
-   falha os 4,5:1 de texto; #56616C dá 5,70:1. A ardósia fica para traços. */
+   falha os 4,5:1 de texto; #56616C dá 5,70:1. A ardósia fica para traços.
+   Cor = empresa. Forma = camada (chatbot ■, modelo fechado ●, modelo aberto ○). */
 :root {
   --surface: #F3F3F3;  --plot: #FFFFFF;   --ink: #3A3838;   --ink-2: #56616C;
   --primary: #2F4E5E;  --accent: #6D6D3E; --hair: #DEDCD0;  --band: #F7F7F2;
   --slate: #74808D;    --sage: #B8B59D;
-  --c-chatgpt:#10A37F; --c-claude:#C56A3E; --c-gemini:#3B82F6; --c-copilot:#7C3AED;
-  --c-deepseek:#0E7FA6; --c-llama:#D6297E; --c-grok:#5B6472; --c-mistral:#E2620C;
-  --c-qwen:#615CED;    --c-medgemma:#1E8E5A;
+  --c-openai:#10A37F;  --c-anthropic:#C56A3E; --c-google:#3B82F6; --c-microsoft:#7C3AED;
+  --c-meta:#D6297E;    --c-xai:#5B6472;  --c-mistral:#E2620C; --c-deepseek:#0E7FA6;
+  --c-alibaba:#615CED;
   --f-head: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
   --f-body: "Open Sans", "Helvetica Neue", Arial, sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -31,9 +32,9 @@
     --surface: #121D23; --plot: #182830; --ink: #ECEAE4; --ink-2: #A9B3BC;
     --primary: #9EC3D4; --accent: #C9C68E; --hair: #2B3D47; --band: #1C2E37;
     --slate: #8C98A4;   --sage: #6F6D58;
-    --c-chatgpt:#3CC79F; --c-claude:#E39168; --c-gemini:#7AAEFF; --c-copilot:#A98BF5;
-    --c-deepseek:#4DB6DA; --c-llama:#F06BAA; --c-grok:#A3ADB8; --c-mistral:#F59A4F;
-    --c-qwen:#9A96FF;    --c-medgemma:#4FC08A;
+    --c-openai:#3CC79F; --c-anthropic:#E39168; --c-google:#7AAEFF; --c-microsoft:#A98BF5;
+    --c-meta:#F06BAA;   --c-xai:#A3ADB8; --c-mistral:#F59A4F; --c-deepseek:#4DB6DA;
+    --c-alibaba:#9A96FF;
   }
 }
 @media (prefers-contrast: more) {
@@ -53,8 +54,14 @@ a { color: var(--primary); }
          padding: 8px 14px; z-index: 50; text-decoration: none; font-weight: 600; }
 .salto:focus { top: 12px; }
 
+/* Forma = camada. Usada na legenda, na tabela, nos cartões e no mapa. */
+.g { display: inline-block; width: 10px; height: 10px; flex: none; background: var(--pc, var(--ink)); }
+.g.chatbot { border-radius: 2px; }
+.g.fechado { border-radius: 50%; }
+.g.aberto { border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 2px var(--pc, var(--ink)); }
+
 /* ── Topo ──────────────────────────────────────────────────────────────── */
-.topo { padding-top: 56px; padding-bottom: 40px; }
+.topo { padding-top: 56px; padding-bottom: 36px; }
 .migalhas { display: flex; gap: 22px; flex-wrap: wrap; font-size: .875rem; margin-bottom: 28px; }
 .migalhas a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--hair); padding: 4px 0; }
 .migalhas a:hover { color: var(--primary); border-color: var(--accent); }
@@ -64,22 +71,76 @@ a { color: var(--primary); }
            color: var(--accent); margin: 0 0 14px; }
 h1 { font: 700 clamp(2.3rem, 5.4vw, 4rem)/1.04 var(--f-head); letter-spacing: -.03em;
      color: var(--primary); margin: 0 0 18px; max-width: 16ch; }
-.lede { font-size: 1.125rem; max-width: 60ch; margin: 0 0 10px; color: var(--ink); }
+.lede { font-size: 1.125rem; max-width: 62ch; margin: 0 0 10px; color: var(--ink); }
 .meta { font-size: .875rem; color: var(--ink-2); margin: 0; max-width: 70ch; }
+h2 { font: 600 1.5rem/1.2 var(--f-head); letter-spacing: -.01em; color: var(--primary); margin: 0; }
+
+/* ── Quem é quem ───────────────────────────────────────────────────────── */
+.quem { padding: 8px 0 48px; }
+.quem > .wrap > p { color: var(--ink-2); max-width: 70ch; margin: 8px 0 22px; }
+.camadas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 0 0 22px;
+           border-top: 3px solid var(--primary); }
+.camada { padding: 14px 20px 4px 0; }
+.camada + .camada { padding-left: 20px; border-left: 1px solid var(--hair); }
+.camada h3 { display: flex; align-items: center; gap: 10px; font: 600 1.0625rem/1.3 var(--f-head);
+             color: var(--ink); margin: 0 0 6px; }
+.camada h3 .g { width: 14px; height: 14px; --pc: var(--primary); }
+.camada p { margin: 0; font-size: .9375rem; line-height: 1.55; color: var(--ink-2); }
+@media (max-width: 760px) {
+  .camadas { grid-template-columns: 1fr; }
+  .camada, .camada + .camada { padding: 12px 0; border-left: 0; }
+  .camada + .camada { border-top: 1px solid var(--hair); }
+}
+.tabela { width: 100%; border-collapse: collapse; background: var(--plot); font-size: .9375rem; }
+.tabela caption { text-align: left; font: 600 .75rem/1 var(--f-body); letter-spacing: .1em; text-transform: uppercase;
+                  color: var(--accent); padding-bottom: 10px; }
+.tabela th, .tabela td { text-align: left; vertical-align: top; padding: 12px 16px; border-bottom: 1px solid var(--hair); }
+.tabela thead th { font: 600 .75rem/1.3 var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2);
+                   white-space: nowrap; }
+.tabela thead th .g { margin-right: 7px; vertical-align: -1px; --pc: var(--ink-2); }
+.tabela tbody th { font: 600 1rem/1.3 var(--f-head); color: var(--ink); white-space: nowrap;
+                   box-shadow: inset 3px 0 0 var(--pc); padding-left: 18px; }
+.tabela td { color: var(--ink); line-height: 1.5; }
+.tabela .nota { display: block; color: var(--ink-2); font-size: .8125rem; margin-top: 2px; }
+.tabela .nada { color: var(--ink-2); font-style: italic; }
+@media (max-width: 760px) {
+  .tabela thead { display: none; }
+  .tabela, .tabela tbody, .tabela tr, .tabela th, .tabela td { display: block; width: 100%; }
+  .tabela { background: transparent; }
+  .tabela caption { display: block; }
+  .tabela tr { box-shadow: inset 3px 0 0 var(--pc); margin-bottom: 10px; background: var(--plot); }
+  .tabela tbody th { box-shadow: none; padding: 12px 16px 4px 18px; border-bottom: 0; }
+  .tabela td { border-bottom: 0; padding: 4px 16px 4px 18px; }
+  .tabela td:last-child { padding-bottom: 14px; }
+  .tabela td::before { content: attr(data-l); display: block; font: 600 .6875rem/1.5 var(--f-body);
+                       text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); }
+}
+.ideias { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; margin-top: 22px; }
+.ideia { background: var(--plot); border-top: 3px solid var(--accent); padding: 16px 18px; }
+.ideia h3 { font: 600 1.0625rem/1.3 var(--f-head); color: var(--primary); margin: 0 0 6px; }
+.ideia p { margin: 0; font-size: .9375rem; line-height: 1.55; color: var(--ink); }
 
 /* ── Mapa ──────────────────────────────────────────────────────────────── */
-.mapa { padding: 8px 0 40px; }
+.mapa { padding: 8px 0 40px; border-top: 1px solid var(--hair); padding-top: 40px; }
 .mapa-cab { display: flex; align-items: baseline; gap: 18px 28px; flex-wrap: wrap; margin-bottom: 14px; }
-h2 { font: 600 1.5rem/1.2 var(--f-head); letter-spacing: -.01em; color: var(--primary); margin: 0; }
 .fios { display: flex; flex-wrap: wrap; gap: 8px; }
 .fio { font: 600 .875rem/1 var(--f-body); color: var(--ink); background: var(--plot);
        border: 1px solid var(--hair); padding: 10px 14px; min-height: 40px; cursor: pointer;
        transition: background .15s, color .15s, border-color .15s; }
 .fio:hover { border-color: var(--accent); }
 .fio[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: var(--plot); }
-.manchete { margin: 4px 0 20px; max-width: 78ch; font-size: 1.0625rem; line-height: 1.55; min-height: 3.1em; }
+.manchete { margin: 4px 0 14px; max-width: 78ch; font-size: 1.0625rem; line-height: 1.55; min-height: 3.1em; }
 .manchete b { font-family: var(--f-head); font-weight: 700; color: var(--primary); }
 .manchete .def { display: block; font-size: .875rem; color: var(--ink-2); margin-top: 4px; }
+.legenda { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 12px; }
+.legenda .lbl { font: 600 .75rem/1 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-right: 4px; }
+.cam { display: inline-flex; align-items: center; gap: 8px; font: 600 .8125rem/1 var(--f-body); color: var(--ink);
+       background: var(--plot); border: 1px solid var(--hair); padding: 8px 12px; min-height: 36px; cursor: pointer; }
+.cam .g { --pc: var(--ink); width: 11px; height: 11px; }
+.cam small { font: 500 .6875rem/1 var(--f-mono); color: var(--ink-2); }
+.cam:hover { border-color: var(--accent); }
+.cam[aria-pressed="false"] { color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--slate); }
+.cam[aria-pressed="false"] .g { opacity: .35; }
 
 .mapa-scroll { overflow-x: auto; overscroll-behavior-x: contain; padding: 0 32px;
                max-width: 1180px; margin: 0 auto; scrollbar-width: thin; }
@@ -87,7 +148,7 @@ h2 { font: 600 1.5rem/1.2 var(--f-head); letter-spacing: -.01em; color: var(--pr
   .mapa-scroll { padding: 0; }
   .grelha { border-left: 0; border-right: 0; }
   .lane, .cad-lbl { padding-left: 16px; }
-  .lane { font-size: .8125rem; gap: 7px; padding-right: 6px; }
+  .lane { padding-right: 6px; }
 }
 .deslize { display: none; font-size: .8125rem; color: var(--ink-2); margin: 0 0 8px; }
 .tem-scroll .deslize { display: block; }
@@ -104,30 +165,35 @@ h2 { font: 600 1.5rem/1.2 var(--f-head); letter-spacing: -.01em; color: var(--pr
 .g-tri.y0 { border-left: 1px solid var(--hair); }
 .g-canto { border-bottom: 1px solid var(--hair); position: sticky; left: 0; z-index: 2; background: var(--plot); }
 .g-canto.c1 { border-bottom: 0; }
-.lane { position: sticky; left: 0; z-index: 2; background: var(--plot); display: flex; align-items: center;
-        gap: 9px; padding: 0 10px 0 14px; font: 600 .875rem/1.2 var(--f-body); color: var(--ink);
-        border-bottom: 1px solid var(--hair); min-height: 48px; }
-.lane i { width: 10px; height: 10px; border-radius: 50%; background: var(--pc); flex: none; }
-.lane.fora { color: var(--ink-2); }
-.lane.fora i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--slate); }
+.lane { position: sticky; left: 0; z-index: 2; background: var(--plot); display: flex; flex-direction: column;
+        justify-content: center; gap: 1px; padding: 6px 10px 6px 16px; border-bottom: 1px solid var(--hair);
+        min-height: 52px; box-shadow: inset 3px 0 0 var(--pc); }
+.lane b { font: 600 .875rem/1.2 var(--f-body); color: var(--ink); }
+.lane span { font: 400 .75rem/1.2 var(--f-body); color: var(--ink-2); }
+.lane.fora { box-shadow: inset 3px 0 0 var(--hair); }
+.lane.fora b { color: var(--ink-2); }
 .cel { position: relative; display: flex; align-items: center; justify-content: center;
-       min-height: 48px; border-bottom: 1px solid var(--hair); padding: 6px 2px; }
+       min-height: 52px; border-bottom: 1px solid var(--hair); padding: 6px 2px; }
 .cel.y0 { border-left: 1px solid var(--hair); }
 .cel.par { background: var(--band); }
 button.cel { font: inherit; color: inherit; border-top: 0; border-right: 0; cursor: pointer;
              background: transparent; -webkit-appearance: none; appearance: none;
              border-left-color: var(--hair); border-left-style: solid; border-left-width: 0; margin: 0; }
 button.cel.y0 { border-left-width: 1px; }
+button.cel.par { background: var(--band); }
 button.cel:hover { background: color-mix(in srgb, var(--pc) 10%, var(--plot)); }
 button.cel[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--primary); }
 .pts { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; max-width: 34px; }
-.pt { width: 10px; height: 10px; border-radius: 50%; background: var(--pc);
-      transition: opacity .2s, transform .2s, box-shadow .2s; }
+.pt { width: 10px; height: 10px; background: var(--pc); box-shadow: var(--anel, 0 0 #0000);
+      transition: opacity .2s, box-shadow .2s; }
+.pt.chatbot { border-radius: 2px; }
+.pt.fechado { border-radius: 50%; }
+.pt.aberto { border-radius: 50%; background: transparent; --anel: inset 0 0 0 2px var(--pc); }
 .com-fio .pt.off { opacity: .16; }
-.com-fio .pt.on { box-shadow: 0 0 0 2px var(--plot), 0 0 0 4px var(--accent); }
+.com-fio .pt.on { box-shadow: var(--anel, 0 0 #0000), 0 0 0 2px var(--plot), 0 0 0 4px var(--accent); }
 .ord { position: absolute; top: 3px; right: 3px; font: 500 .6875rem/1 var(--f-mono); color: var(--plot);
        background: var(--accent); padding: 2px 3px; letter-spacing: -.02em; }
-.cad-lbl { font: 600 .75rem/1.2 var(--f-body); color: var(--ink-2); padding: 10px 10px 10px 14px;
+.cad-lbl { font: 600 .75rem/1.2 var(--f-body); color: var(--ink-2); padding: 10px 10px 10px 16px;
            position: sticky; left: 0; background: var(--plot); z-index: 2; align-self: stretch;
            display: flex; align-items: flex-end; }
 .cad { display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
@@ -155,7 +221,6 @@ button.cel[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--primary); }
 .cartao.acende { box-shadow: inset 0 0 0 1px var(--accent); }
 .prod { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 .75rem/1 var(--f-body);
         letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
-.prod i { width: 8px; height: 8px; border-radius: 50%; background: var(--pc); }
 .cartao h4 { font: 600 1.0625rem/1.3 var(--f-head); margin: 2px 0 0; color: var(--ink); }
 .cartao > p.d { margin: 0; font-size: .9375rem; line-height: 1.55; color: var(--ink-2); }
 .pe { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 4px; }
@@ -202,13 +267,13 @@ button.cel[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--primary); }
 }
 .f-lbl { font: 600 .75rem/1 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent);
          margin: 0 0 8px; }
-.f-lbl + .chips, .chips + .f-lbl { margin-top: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
 .chip { font: 600 .8125rem/1 var(--f-body); padding: 9px 12px; min-height: 36px; cursor: pointer; background: var(--plot);
-        color: var(--ink); border: 1px solid var(--hair); border-left: 3px solid var(--pc, var(--primary)); }
+        color: var(--ink); border: 1px solid var(--hair); border-left: 3px solid var(--pc, var(--primary));
+        display: inline-flex; align-items: center; gap: 8px; }
+.chip .g { --pc: var(--ink); }
 .chip[aria-pressed="false"] { color: var(--ink-2); border-left-color: var(--hair); text-decoration: line-through;
                               text-decoration-color: var(--slate); }
-.f-nota { font-size: .8125rem; color: var(--ink-2); margin: -6px 0 12px; }
 .f-acoes { display: flex; gap: 18px; }
 
 .trim { display: grid; grid-template-columns: 168px 1fr; gap: 24px; padding: 34px 0;
@@ -258,10 +323,20 @@ footer img { height: 32px; opacity: .8; }
   <p class="eyebrow">GenAI:med · bloco 1.2</p>
   <h1>A evolução dos chatbots</h1>
   <p class="lede" id="lede"></p>
-  <p class="meta">Atualizado a 9 de dezembro de 2026. As entradas com <em>fonte</em> remetem para o anúncio oficial do fabricante. A classificação por fios temáticos é da CeL, feita a partir do texto de cada entrada.</p>
+  <p class="meta">Atualizado a <span id="atualizado"></span>. As entradas com <em>fonte</em> remetem para o anúncio oficial do fabricante. A classificação por camadas e por fios temáticos é da CeL, feita a partir de cada entrada.</p>
 </header>
 
 <main>
+<section class="quem" aria-labelledby="t-quem">
+  <div class="wrap">
+    <h2 id="t-quem">Quem é quem</h2>
+    <p>O chatbot é a aplicação que se usa. Por baixo corre um modelo, e é o modelo que escreve as respostas. A mesma empresa costuma fazer as duas coisas, e muitas vezes com o mesmo nome — daí a confusão.</p>
+    <div class="camadas" id="camadas"></div>
+    <table class="tabela" id="tabela"></table>
+    <div class="ideias" id="ideias"></div>
+  </div>
+</section>
+
 <section class="mapa" aria-labelledby="t-mapa">
   <div class="wrap">
     <div class="mapa-cab">
@@ -269,9 +344,10 @@ footer img { height: 32px; opacity: .8; }
       <div class="fios" id="fios" role="radiogroup" aria-label="Fio temático"></div>
     </div>
     <p class="manchete" id="manchete" aria-live="polite"></p>
+    <div class="legenda" id="legenda" role="group" aria-labelledby="l-leg"><span class="lbl" id="l-leg">Camadas</span></div>
     <p class="deslize" aria-hidden="true">Deslize o mapa para recuar até 2022.</p>
   </div>
-  <p class="sr" id="mapa-desc">Mapa com uma linha por produto e uma coluna por trimestre. Cada ponto é um marco. Use as setas para percorrer o mapa e Enter para ver o que aconteceu nesse trimestre.</p>
+  <p class="sr" id="mapa-desc">Mapa com uma linha por empresa e uma coluna por trimestre. Cada ponto é um marco: quadrado para o chatbot, círculo cheio para um modelo fechado, anel para um modelo aberto. Use as setas para percorrer o mapa e Enter para ver o que aconteceu nesse trimestre.</p>
   <div class="mapa-scroll" id="mapa-scroll">
     <div class="grelha entra" id="grelha" role="group" aria-labelledby="t-mapa" aria-describedby="mapa-desc"></div>
   </div>
@@ -286,11 +362,10 @@ footer img { height: 32px; opacity: .8; }
       <details class="filtros" id="filtros">
         <summary>Filtrar <span id="nfiltro"></span></summary>
         <div class="filtros-painel">
-          <p class="f-lbl" id="l-prod">Produtos</p>
-          <div class="chips" id="chips" role="group" aria-labelledby="l-prod"></div>
-          <p class="f-lbl" id="l-acesso">Acesso</p>
-          <div class="chips" id="tipos" role="group" aria-labelledby="l-acesso"></div>
-          <p class="f-nota">Quem é <em>misto</em> (Mistral, Grok, Meta) aparece nos dois.</p>
+          <p class="f-lbl" id="l-emp">Empresas</p>
+          <div class="chips" id="chips" role="group" aria-labelledby="l-emp"></div>
+          <p class="f-lbl" id="l-cam">Camadas</p>
+          <div class="chips" id="tipos" role="group" aria-labelledby="l-cam"></div>
           <div class="f-acoes">
             <button class="lig" id="todos" type="button">Mostrar todos</button>
             <button class="lig" id="nenhum" type="button">Limpar</button>
@@ -308,15 +383,10 @@ footer img { height: 32px; opacity: .8; }
   <span>GenAI:med · bloco 1.2 — Introdução à IA, LLMs e IA Generativa</span>
 </footer>
 
+<!-- Base de conhecimento partilhada com a versão em lista e com hasp7/cel-ulsba -->
+<script src="../dados.js"></script>
 <script>
-/* Dados: cópia exata de ../index.html (ITEMS, COR, NOME, TIPO). Atualizar os três
-   juntos: ../index.html, este ficheiro e hasp7/cel-ulsba. */
-const ITEMS = [{"q":"2022-Q4","p":"chatgpt","t":"ChatGPT (GPT-3.5)","d":"Lançamento a 30 nov 2022 — 1M de utilizadores em 5 dias."},{"q":"2023-Q1","p":"chatgpt","t":"API + ChatGPT Plus","d":"Acesso por API e subscrição paga."},{"q":"2023-Q1","p":"claude","t":"Claude 1","d":"A Anthropic lança o primeiro Claude."},{"q":"2023-Q1","p":"copilot","t":"Bing Chat (com GPT-4)","d":"A Microsoft integra a IA no motor de busca."},{"q":"2023-Q1","p":"gemini","t":"Bard (anúncio)","d":"Google responde com o Bard, o futuro Gemini."},{"q":"2023-Q2","p":"chatgpt","t":"Plugins + navegação web","d":"O ChatGPT ganha ferramentas e app para telemóvel."},{"q":"2023-Q3","p":"claude","t":"Claude 2 · contexto 100k","d":"Janela de contexto muito maior; foco em documentos longos."},{"q":"2023-Q3","p":"llama","t":"Llama 2","d":"Meta lança um modelo aberto e de uso comercial."},{"q":"2023-Q3","p":"mistral","t":"Mistral 7B","d":"Startup europeia; modelo aberto e eficiente."},{"q":"2023-Q4","p":"chatgpt","t":"GPT-4 Turbo · GPTs · voz e visão","d":"Assistentes personalizados (GPTs), GPT-4V e DALL·E 3."},{"q":"2023-Q4","p":"copilot","t":"Copilot","d":"O Bing Chat passa a Copilot; entra no Windows e no Microsoft 365."},{"q":"2023-Q4","p":"gemini","t":"Gemini 1.0","d":"O Bard passa a Gemini (Ultra/Pro/Nano)."},{"q":"2023-Q4","p":"grok","t":"Grok (anúncio)","d":"A xAI, de Elon Musk, entra na corrida."},{"q":"2023-Q4","p":"mistral","t":"Mixtral 8x7B","d":"Arquitetura 'mixture-of-experts', aberta."},{"q":"2024-Q1","p":"chatgpt","t":"Sora (vídeo, pré-visualização)","d":"Geração de vídeo a partir de texto."},{"q":"2024-Q1","p":"claude","t":"Claude 3 (Opus/Sonnet/Haiku)","d":"Família de três tamanhos; salto de qualidade."},{"q":"2024-Q1","p":"copilot","t":"Copilot Pro · GPTs","d":"Versão paga e assistentes personalizados no Office."},{"q":"2024-Q1","p":"gemini","t":"Gemini 1.5 · 1M tokens","d":"Contexto gigante (livros inteiros de uma vez)."},{"q":"2024-Q1","p":"mistral","t":"Mistral Large","d":"Modelo de topo da Mistral."},{"q":"2024-Q2","p":"chatgpt","t":"GPT-4o · multimodal em tempo real","d":"Texto, voz e imagem no mesmo modelo, em direto."},{"q":"2024-Q2","p":"claude","t":"Claude 3.5 Sonnet · Artifacts","d":"Melhor código; painel para criar artefactos."},{"q":"2024-Q2","p":"gemini","t":"Gemini no Workspace","d":"Integração no Gmail, Docs e Android."},{"q":"2024-Q3","p":"chatgpt","t":"OpenAI o1 · raciocínio","d":"Modelos que 'pensam' antes de responder."},{"q":"2024-Q3","p":"grok","t":"Grok-2","d":"Segunda geração, com geração de imagem."},{"q":"2024-Q3","p":"llama","t":"Llama 3.1 405B · 3.2 visão","d":"Modelo aberto gigante; versões com visão."},{"q":"2024-Q4","p":"chatgpt","t":"Canvas · Sora lançado","d":"Edição lado-a-lado; vídeo disponível."},{"q":"2024-Q4","p":"claude","t":"Claude 3.5 · 'computer use'","d":"Primeiro passo agente: controla o computador."},{"q":"2024-Q4","p":"copilot","t":"Copilot no Microsoft 365","d":"Integrado no Word, Excel, Outlook e Teams."},{"q":"2024-Q4","p":"deepseek","t":"DeepSeek-V3","d":"Modelo aberto chinês, muito forte e barato."},{"q":"2024-Q4","p":"gemini","t":"Gemini 2.0 · agentic","d":"Orientado a agentes; Flash rápido."},{"q":"2024-Q4","p":"llama","t":"Llama 3.3 70B","d":"Desempenho de topo num modelo mais pequeno."},{"q":"2025-Q1","p":"chatgpt","t":"Operator · Deep Research","d":"Agente que navega e faz tarefas; investigação automática."},{"q":"2025-Q1","p":"claude","t":"Claude 3.7 · raciocínio híbrido","d":"Responde depressa ou 'pensa' conforme a tarefa."},{"q":"2025-Q1","p":"deepseek","t":"DeepSeek-R1 · raciocínio aberto","d":"Abala o mercado: raciocínio ao nível dos melhores, aberto."},{"q":"2025-Q1","p":"grok","t":"Grok-3","d":"Salto de capacidade da xAI."},{"q":"2025-Q1","p":"mistral","t":"Mistral Small 3 · Le Chat","d":"App própria; modelo compacto."},{"q":"2025-Q2","p":"chatgpt","t":"Imagens no GPT-4o","d":"Geração de imagem integrada (a onda 'Ghibli')."},{"q":"2025-Q2","p":"claude","t":"Claude 4 (Opus/Sonnet)","d":"Nova geração; forte em código e agentes."},{"q":"2025-Q2","p":"copilot","t":"Agentes no Copilot","d":"Agentes (Researcher, Analyst) para tarefas de trabalho."},{"q":"2025-Q2","p":"gemini","t":"Gemini 2.5 Pro","d":"Raciocínio 'Deep Think'; topo de tabela."},{"q":"2025-Q2","p":"llama","t":"Llama 4 (Scout/Maverick)","d":"Nova geração aberta, multimodal."},{"q":"2025-Q2","p":"medgemma","t":"MedGemma","d":"Variantes do Gemma 3 para texto e imagem médica: 4B multimodal e 27B de texto. Anunciado no Google I/O."},{"q":"2025-Q2","p":"mistral","t":"Magistral · Devstral","d":"Modelos de raciocínio e de código."},{"q":"2025-Q2","p":"qwen","t":"Qwen3","d":"Série aberta sob Apache 2.0, de 1.7B a 235B. O topo de gama é Mixture-of-Experts (235B totais, 22B activos)."},{"q":"2025-Q3","p":"chatgpt","t":"GPT-5","d":"Nova geração da OpenAI."},{"q":"2025-Q3","p":"claude","t":"Claude Sonnet 4.5","d":"Foco em agentes e uso prolongado."},{"q":"2025-Q3","p":"deepseek","t":"DeepSeek-V3.1","d":"Atualização do modelo aberto."},{"q":"2025-Q3","p":"grok","t":"Grok-4","d":"Topo de capacidade da xAI."},{"q":"2025-Q3","p":"medgemma","t":"MedGemma 27B multimodal · MedSigLIP","d":"O 27B ganha visão; chega o MedSigLIP (0.9B) para classificação de imagem sem treino prévio."},{"q":"2025-Q3","p":"qwen","t":"Qwen3-2507","d":"Janela de contexto sobe a 1 milhão de tokens."},{"q":"2025-Q4","p":"chatgpt","t":"GPT-5.1 · navegador Atlas","d":"O Atlas, navegador com o ChatGPT integrado, sai em outubro; o GPT-5.1 em novembro."},{"q":"2025-Q4","p":"claude","t":"Claude Haiku 4.5 · Opus 4.5","d":"Haiku 4.5 em outubro, rápido e barato; Opus 4.5 em novembro, o topo de gama."},{"q":"2025-Q4","p":"deepseek","t":"DeepSeek-V3.2","d":"Continuação da série aberta."},{"q":"2025-Q4","p":"gemini","t":"Gemini 3","d":"Nova geração da Google."},{"q":"2025-Q4","p":"mistral","t":"Mistral 3 (Large 3)","d":"Nova geração europeia."},{"q":"2026-Q1","p":"chatgpt","t":"GPT-5.x","d":"Atualizações sucessivas do GPT-5."},{"q":"2026-Q1","p":"claude","t":"Claude Opus 4.6","d":"Atualização de topo."},{"q":"2026-Q1","p":"gemini","t":"Gemini 3.x Pro","d":"Refinamento da geração 3."},{"q":"2026-Q1","p":"grok","t":"Grok 4.x","d":"Nova iteração da xAI."},{"q":"2026-Q1","p":"medgemma","t":"MedGemma 1.5 · MedASR","d":"A 13 jan: TC, RM, histopatologia, imagem longitudinal e leitura de documentos clínicos. O MedASR faz ditado médico com menos 58% de erros em RX de tórax."},{"q":"2026-Q1","p":"mistral","t":"Mistral Small 4","d":"A 16 mar: um só modelo multimodal para instruções, raciocínio e código, sob Apache 2.0.","u":"https://mistral.ai/news/mistral-small-4/"},{"q":"2026-Q1","p":"qwen","t":"Qwen3.5","d":"Sai a 16 fev com um MoE de 397B-A17B; os tamanhos médios a 24 fev e os pequenos (9B a 0.8B) a 2 mar."},{"q":"2026-Q2","p":"chatgpt","t":"GPT-5.5","d":"A 23 abr: mais forte em código, uso do computador e trabalho de conhecimento. A 5 mai, o GPT-5.5 Instant passa a modelo por omissão no ChatGPT.","u":"https://openai.com/index/introducing-gpt-5-5/"},{"q":"2026-Q2","p":"claude","t":"Claude Fable 5 · Sonnet 5","d":"Fable 5 a 9 jun, o modelo de topo; Sonnet 5 a 30 jun.","u":"https://www.anthropic.com/news/claude-fable-5-mythos-5"},{"q":"2026-Q2","p":"deepseek","t":"DeepSeek-V4 (pré-visualização)","d":"A 24 abr: V4-Pro e V4-Flash, de pesos abertos, com contexto de 1 milhão de tokens.","u":"https://api-docs.deepseek.com/news/news260424/"},{"q":"2026-Q2","p":"gemini","t":"Gemini 3.5 Flash","d":"A 19 mai, no Google I/O: família 3.5, orientada a agentes. O 3.5 Flash passa a modelo por omissão na app Gemini.","u":"https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-5/"},{"q":"2026-Q2","p":"llama","t":"Muse Spark","d":"A 8 abr: primeiro modelo da Meta Superintelligence Labs, já sem a marca Llama e sem pesos abertos. Não há Llama novo desde o Llama 4.","u":"https://ai.meta.com/blog/introducing-muse-spark-msl/"},{"q":"2026-Q2","p":"mistral","t":"Mistral Medium 3.5","d":"A 28 abr: modelo denso de 128B, de pesos abertos, com agentes de código remotos no Vibe.","u":"https://docs.mistral.ai/models/mistral-medium-3-5-26-04"},{"q":"2026-Q2","p":"qwen","t":"Qwen3.6","d":"35B-A3B a 16 abr e 27B a 22 abr."},{"q":"2026-Q3","p":"chatgpt","t":"Agentes que constroem","d":"Ferramentas que geram apps a partir de instruções em linguagem natural."},{"q":"2026-Q3","p":"chatgpt","t":"GPT-6 Astra","d":"A 3 set: primeiro modelo da geração 6, para organizações e planos pagos.","u":"https://openai.com/index/gpt-6-astra/"},{"q":"2026-Q3","p":"chatgpt","t":"GPTs vão ser retirados","d":"A 11 set a OpenAI anuncia o fim dos GPTs personalizados. Passam a plugins: as instruções viram uma skill.","u":"https://help.openai.com/en/articles/6825453-chatgpt-release-notes"},{"q":"2026-Q3","p":"chatgpt","t":"1,2 mil milhões por semana","d":"Utilizadores semanais do ChatGPT anunciados no DevDay, a 29 set. Um ano antes eram 800 milhões.","u":"https://openai.com/index/devday-2026-recap/"},{"q":"2026-Q3","p":"chatgpt","t":"GPT-6.1 Sol","d":"A 29 set, no DevDay: perto do GPT-6 Astra a um quinto do preço. No ChatGPT Work e no Codex, ainda não no chat.","u":"https://openai.com/index/introducing-gpt-6-1-sol/"},{"q":"2026-Q3","p":"claude","t":"Claude Opus 5 · família 5.5","d":"Opus 5 a 24 jul. A família 5.5 começa com o Opus 5.5 (22 set) e o Sonnet 5.5 (28 set).","u":"https://www.anthropic.com/news/claude-opus-5"},{"q":"2026-Q3","p":"claude","t":"Claude Fable 5.1","d":"A 1 set, com o Mythos 5.1: sucede ao Fable 5 como modelo de topo."},{"q":"2026-Q3","p":"copilot","t":"Novo Copilot: Home, Code, Autopilot","d":"A 25 set: Chat e Cowork num só ponto de partida, criação de soluções sem programar, e um agente que trabalha em segundo plano.","u":"https://blogs.microsoft.com/blog/2026/09/25/introducing-the-new-copilot-with-home-code-and-autopilot/"},{"q":"2026-Q3","p":"deepseek","t":"DeepSeek-V4-Pro · V4.1-Flash","d":"V4-Pro em versão final a 13 ago; V4.1-Flash, com visão, a 10 set.","u":"https://api-docs.deepseek.com/news/news260813/"},{"q":"2026-Q3","p":"gemini","t":"Gemini 3.7 Flash","d":"Anunciado em agosto, no resumo mensal da Google.","u":"https://blog.google/innovation-and-ai/technology/google-ai-updates-august-2026/"},{"q":"2026-Q3","p":"gemini","t":"Skills no Gemini","d":"A 30 set: instruções reutilizáveis, chamadas com /. Vão substituir os Gems.","u":"https://blog.google/products-and-platforms/products/gemini/automate-tasks-with-skills/"},{"q":"2026-Q3","p":"gemini","t":"Gemini 3.8 Flash","d":"A 2 set: terceiro Flash em seis semanas, mais forte em código e agentes. Sai com uma variante para cibersegurança, de acesso restrito."},{"q":"2026-Q3","p":"gemini","t":"Gemini 4 Argon","d":"A 30 set: novo modelo de topo, para raciocínio longo em engenharia de software, trabalho jurídico e financeiro e cibersegurança. Começa restrito a defensores de cibersegurança.","u":"https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-argon/"},{"q":"2026-Q3","p":"grok","t":"Grok 4.5","d":"A 22 jul chega à app, à web e ao X.","u":"https://x.ai/news/grok-4-5-everywhere"},{"q":"2026-Q3","p":"grok","t":"Grok 4.7","d":"A 21 set: contexto de 500 mil tokens, ao mesmo preço do 4.6. Chega primeiro à API e a ferramentas de código, depois à app."},{"q":"2026-Q3","p":"llama","t":"Muse Spark 1.1 · Meta Model API","d":"A 9 jul: melhor em uso de ferramentas, do computador e em código; abre a API de modelos da Meta.","u":"https://ai.meta.com/blog/introducing-muse-spark-meta-model-api/"},{"q":"2026-Q3","p":"qwen","t":"Qwen3.8","d":"Primeira vez que um modelo de classe Qwen-Max sai em aberto (12 e 14 ago). Controlo de esforço de raciocínio por parâmetro."},{"q":"2026-Q4","p":"chatgpt","t":"GPT-6 para todos","d":"A 7 out o GPT-6 chega a todos os utilizadores do ChatGPT, incluindo o plano gratuito.","u":"https://openai.com/index/gpt-6-for-everyone/"},{"q":"2026-Q4","p":"chatgpt","t":"GPTs deixam de funcionar","d":"A 11 dez. Quem os usa deve migrá-los para plugins antes dessa data.","u":"https://help.openai.com/en/articles/6825453-chatgpt-release-notes"},{"q":"2026-Q4","p":"chatgpt","t":"GPT-6.1 Terra","d":"A 26 out: mais rápido e a metade do preço, forte em uso do computador. Planos pagos, no ChatGPT Work e no Codex.","u":"https://x.com/OpenAI/status/2114780711664398349"},{"q":"2026-Q4","p":"chatgpt","t":"Empresas no ChatGPT · Wallet","d":"A 10 nov, perfis de empresas e agentes para negócios; a 13 nov, a Wallet deixa os agentes pagar sem verem o cartão (Pro, EUA, acesso limitado).","u":"https://openai.com/index/introducing-businesses-chatgpt/"},{"q":"2026-Q4","p":"chatgpt","t":"GPT-6.2 Astra e Sol","d":"A 17 nov: o Astra é o novo modelo de topo; o Sol, o modelo eficiente para o dia a dia. Planos pagos, no ChatGPT Work e no Codex, ainda não no chat.","u":"https://openai.com/index/introducing-gpt-6-2-astra-sol/"},{"q":"2026-Q4","p":"claude","t":"Claude Haiku 5.5","d":"A 7 out: o modelo rápido e barato da família 5.5, com contexto de 1 milhão de tokens.","u":"https://www.anthropic.com/system-cards"},{"q":"2026-Q4","p":"claude","t":"Claude Fable 5.2","d":"A 9 nov: o modelo mais capaz da Anthropic para trabalho técnico, mais rápido e mais barato que o 5.1. O Mythos 5.2 fica reservado a organizações verificadas de ciências da vida e cibersegurança.","u":"https://www.anthropic.com/claude-fable-and-mythos-5-2"},{"q":"2026-Q4","p":"copilot","t":"Autopilot e Workspaces para todos","d":"Lançados aos Insiders em outubro, chegam a todos em novembro, com projetos e um plugin jurídico no Word.","u":"https://techcommunity.microsoft.com/blog/microsoft-copilot-blog/what%E2%80%99s-new-in-microsoft-copilot--october-2026/4568528"},{"q":"2026-Q4","p":"gemini","t":"Gems retirados","d":"A partir de novembro nas contas pessoais; no Workspace, março 2027 (empresas) e junho 2027 (ensino).","u":"https://blog.google/products-and-platforms/products/gemini/automate-tasks-with-skills/"},{"q":"2026-Q4","p":"gemini","t":"Gemini 4 Argon e Carbon","d":"O Argon chega à app Gemini a 13 out; o Carbon, também de raciocínio longo, fica disponível a 10 nov.","u":"https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/"},{"q":"2026-Q4","p":"gemini","t":"Gemini 4 Hydrogen","d":"A 12 nov: o modelo rápido da geração 4, para o dia a dia e agentes. Chega a todos na app Gemini e na Pesquisa Google.","u":"https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/"},{"q":"2026-Q4","p":"gemini","t":"Gemini 4 Live · Live Translate","d":"A 2 dez: voz em tempo real mais rápida na app Gemini. O Live Translate traduz a fala em mais de 70 línguas, no Google Tradutor e no Meet.","u":"https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/"},{"q":"2026-Q4","p":"gemini","t":"Nano Banana 3","d":"A 8 dez: novo modelo de imagem na app Gemini, com edição objeto a objeto e fundos transparentes. As imagens levam a marca SynthID e credenciais C2PA.","u":"https://blog.google/innovation-and-ai/products/gemini-app/nano-banana-3-gemini-app/"},{"q":"2026-Q4","p":"llama","t":"Muse Wonder","d":"A 12 out: os primeiros modelos de fronteira da Meta, Wonder e Wonder Full, pensados para agentes. Por API e no Muse Code.","u":"https://about.fb.com/news/2026/10/introducing-muse-wonder-models/"},{"q":"2026-Q4","p":"llama","t":"Muse chega à UE","d":"A 7 dez: o Muse, agente pessoal da Meta lançado nos EUA a 8 set, fica disponível na UE, na app e na web, para maiores de 18 anos.","u":"https://about.fb.com/news/2026/12/meet-muse-your-personal-ai-agent-now-in-the-eu/"},{"q":"2026-Q4","p":"medgemma","t":"MedGemma 2","d":"A 3 dez, sobre o Gemma 4: um 26B (MoE) e um E4B que corre no telemóvel. Consulta o processo clínico em FHIR, calcula scores clínicos e cita orientações. Pesos abertos, para quem desenvolve: não vem aprovado para uso clínico.","u":"https://blog.google/innovation-and-ai/technology/health/medgemma-2/"},{"q":"2026-Q4","p":"mistral","t":"Mistral Large 4","d":"Pré-visualização a 6 out; pesos abertos no fim de outubro. Treinado em centros de dados europeus.","u":"https://mistral.ai/news/mistral-large-4/"},{"q":"2026-Q4","p":"qwen","t":"Qwen4-35B-A3B","d":"A 4 dez: o primeiro Qwen4 de pesos abertos, sob Apache 2.0. Multimodal (texto, imagem e vídeo), com contexto de 1 milhão de tokens. O topo de gama, Qwen4-Max, fica só por API.","u":"https://huggingface.co/blog/qwen4"}];
-const COR = {"chatgpt": "#10A37F", "claude": "#C56A3E", "gemini": "#3B82F6", "copilot": "#7C3AED", "deepseek": "#0E7FA6", "llama": "#D6297E", "grok": "#5B6472", "mistral": "#E2620C", "qwen": "#615CED", "medgemma": "#1E8E5A"};
-const NOME = {"chatgpt": "ChatGPT", "claude": "Claude", "gemini": "Gemini", "copilot": "Copilot", "deepseek": "DeepSeek", "llama": "Meta", "grok": "Grok", "mistral": "Mistral", "qwen": "Qwen", "medgemma": "MedGemma"};
-const TIPO = {"chatgpt": "fechado", "claude": "fechado", "gemini": "fechado", "copilot": "fechado", "grok": "misto", "mistral": "misto", "llama": "misto", "deepseek": "aberto", "qwen": "aberto", "medgemma": "aberto"};
-
-/* Fios temáticos: classificação da CeL a partir do texto de cada entrada. */
+/* Fios temáticos: classificação da CeL a partir do texto, do título e da camada de cada entrada. */
 const FIOS = [
   { id: 'raciocinio', nome: 'Raciocínio', def: 'Modelos que «pensam» antes de responder.',
     re: /racioc|\bo1\b|'pensa|deep think|\bR1\b/i },
@@ -326,21 +396,23 @@ const FIOS = [
     re: /contexto|1M tokens|100k/i },
   { id: 'multimodal', nome: 'Voz, imagem e vídeo', def: 'Para lá do texto: ver, ouvir, falar e gerar imagem e vídeo.',
     re: /voz|imagem|imagens|vídeo|visão|multimodal|sora|dall|banana|\blive\b/i },
-  { id: 'abertos', nome: 'Pesos abertos', def: 'Modelos que se podem descarregar e correr em servidor próprio. Conta cada entrada que o diz e todas as dos produtos abertos.',
-    re: /\babert[oa]s?\b|apache/i, nao: /sem pesos abertos|já sem/i, tipo: 'aberto' },
+  { id: 'abertos', nome: 'Modelos abertos', def: 'Quem publicou modelos com pesos que se podem descarregar e correr num servidor próprio.',
+    c: 'aberto' },
   { id: 'saude', nome: 'Saúde', def: 'Modelos pensados para a medicina: imagem médica, ditado clínico, processo clínico.',
-    re: /médic|clínic|fhir/i, p: 'medgemma' },
+    re: /médic|clínic|fhir/i, tit: /^MedGemma/ },
 ];
 
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const seguro = u => /^https:\/\//.test(u || '') ? u : null;
 const reduz = matchMedia('(prefers-reduced-motion: reduce)');
+const EMP = Object.keys(EMPRESAS), CAM = Object.keys(CAMADAS);
+const nomeE = e => EMPRESAS[e].nome;
+const g = (c, e) => `<i class="g ${c}"${e ? ` style="--pc:var(--c-${e})"` : ''} aria-hidden="true"></i>`;
 
 ITEMS.forEach((i, k) => {
   i.k = k;
   const s = i.t + ' ' + i.d;
-  i.fios = FIOS.filter(f => (f.p === i.p) || (f.tipo && TIPO[i.p] === f.tipo) ||
-                            (f.re.test(s) && !(f.nao && f.nao.test(s)))).map(f => f.id);
+  i.fios = FIOS.filter(f => f.c ? i.c === f.c : f.re.test(s) || (f.tit && f.tit.test(i.t))).map(f => f.id);
 });
 
 /* Trimestres, do primeiro ao último, sem saltos */
@@ -351,25 +423,33 @@ const TRIS = (() => {
   for (let a = a0, t = t0; a < a1 || (a === a1 && t <= t1); t === 4 ? (a++, t = 1) : t++) out.push(`${a}-Q${t}`);
   return out;
 })();
-const PRODS = Object.keys(NOME);
 const ORD = ['1.º', '2.º', '3.º', '4.º'];
 const triLongo = q => { const [a, t] = q.split('-Q'); return `${ORD[t - 1]} trimestre de ${a}`; };
 const triCurto = q => { const [a, t] = q.split('-Q'); return `${ORD[t - 1]} trim. ${a}`; };
 const ordinal = n => `${n}.º`;
 const lista = xs => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' e ' + xs[xs.length - 1];
+const ate = ATUALIZADO.replace(/^(\d+) de (\S{3})\S* de \d+$/, 'até $1 $2');
 
-const estado = { fio: null, sel: null, activos: new Set(PRODS), tipos: new Set(['aberto', 'fechado']) };
-const passaTipo = p => TIPO[p] === 'misto' ? estado.tipos.size > 0 : estado.tipos.has(TIPO[p]);
-const visivel = i => estado.activos.has(i.p) && passaTipo(i.p);
+const estado = { fio: null, sel: null, activos: new Set(EMP), camadas: new Set(CAM) };
+const visivel = i => estado.activos.has(i.e) && estado.camadas.has(i.c);
 const doFio = i => !estado.fio || i.fios.includes(estado.fio);
 
-/* ── Introdução (calculada a partir dos dados) ───────────────────────── */
-(function lede() {
-  const [ini, fim] = [TRIS[0], TRIS[TRIS.length - 1]];
-  document.getElementById('lede').textContent =
-    `${ITEMS.length} marcos de ${PRODS.length} produtos, do ${triLongo(ini)} ao ${triLongo(fim)}. ` +
-    `Cada linha do mapa é um produto e cada ponto um lançamento. Acenda um fio para ver quem chegou primeiro a cada capacidade, e quem foi atrás.`;
-})();
+/* ── Introdução e «Quem é quem» (calculados a partir dos dados) ───────── */
+document.getElementById('atualizado').textContent = ATUALIZADO;
+document.getElementById('lede').textContent =
+  `${ITEMS.length} marcos de ${EMP.length} empresas, do ${triLongo(TRIS[0])} ao ${triLongo(TRIS[TRIS.length - 1])}: ` +
+  `os chatbots e os modelos que correm por baixo deles. Cada linha do mapa é uma empresa; a forma do ponto diz se o marco é do chatbot, ` +
+  `de um modelo fechado ou de um modelo aberto. Acenda um fio para ver quem chegou primeiro a cada capacidade, e quem foi atrás.`;
+document.getElementById('camadas').innerHTML = CAM.map(c =>
+  `<div class="camada"><h3>${g(c)}${esc(CAMADAS[c].nome)}</h3><p>${esc(CAMADAS[c].def)}</p></div>`).join('');
+document.getElementById('tabela').innerHTML =
+  `<caption>Por empresa</caption>
+   <thead><tr><th scope="col">Empresa</th>${CAM.map(c => `<th scope="col">${g(c)}${esc(c === 'chatbot' ? CAMADAS[c].nome : CAMADAS[c].plural)}</th>`).join('')}</tr></thead>
+   <tbody>${EMP.map(e => { const x = EMPRESAS[e]; const v = s => s ? esc(s) : '<span class="nada">nenhum</span>';
+     return `<tr style="--pc:var(--c-${e})"><th scope="row">${esc(x.nome)}</th>
+       <td data-l="Chatbot">${esc(x.chatbot)}${x.nota ? `<span class="nota">${esc(x.nota)}</span>` : ''}</td>
+       <td data-l="Modelos fechados">${v(x.fechados)}</td><td data-l="Modelos abertos">${v(x.abertos)}</td></tr>`; }).join('')}</tbody>`;
+document.getElementById('ideias').innerHTML = IDEIAS.map(i => `<div class="ideia"><h3>${esc(i.t)}</h3><p>${esc(i.d)}</p></div>`).join('');
 
 /* ── Fios ─────────────────────────────────────────────────────────────── */
 const elFios = document.getElementById('fios');
@@ -388,16 +468,16 @@ elFios.addEventListener('keydown', e => {
   e.preventDefault(); const n = bs[(k + d + bs.length) % bs.length]; n.focus(); n.click();
 });
 
-/* Ordem de chegada por produto no fio activo (ranking competitivo: 1, 2, 2, 4) */
+/* Ordem de chegada por empresa no fio activo (ranking competitivo: 1, 2, 2, 4) */
 function chegadas() {
   if (!estado.fio) return {};
   const prim = {};
   ITEMS.filter(i => visivel(i) && doFio(i)).forEach(i => {
-    if (!prim[i.p] || i.q < prim[i.p].q || (i.q === prim[i.p].q && i.k < prim[i.p].k)) prim[i.p] = i;
+    if (!prim[i.e] || i.q < prim[i.e].q || (i.q === prim[i.e].q && i.k < prim[i.e].k)) prim[i.e] = i;
   });
   const out = {};
   Object.values(prim).forEach(i => {
-    out[i.p] = { item: i, rank: 1 + Object.values(prim).filter(j => j.q < i.q).length };
+    out[i.e] = { item: i, rank: 1 + Object.values(prim).filter(j => j.q < i.q).length };
   });
   return out;
 }
@@ -405,7 +485,7 @@ function chegadas() {
 function manchete(ch) {
   const el = document.getElementById('manchete');
   const vis = ITEMS.filter(visivel);
-  if (!vis.length) { el.textContent = 'Nenhum produto seleccionado. Abra os filtros do percurso para voltar a mostrar.'; return; }
+  if (!vis.length) { el.textContent = 'Nenhuma empresa ou camada seleccionada. Use a legenda ou os filtros do percurso para voltar a mostrar.'; return; }
   if (!estado.fio) {
     const anos = {}; vis.forEach(i => anos[i.q.slice(0, 4)] = (anos[i.q.slice(0, 4)] || 0) + 1);
     const ks = Object.keys(anos).sort(), u = ks[ks.length - 1];
@@ -419,20 +499,27 @@ function manchete(ch) {
   }
   const f = FIOS.find(x => x.id === estado.fio);
   const rs = Object.values(ch).sort((a, b) => a.rank - b.rank || a.item.k - b.item.k);
-  if (!rs.length) { el.innerHTML = `<b>${esc(f.nome)}</b>: nenhum marco nos produtos seleccionados.<span class="def">${esc(f.def)}</span>`; return; }
-  const grupos = []; rs.forEach(r => { const g = grupos.find(x => x.q === r.item.q); g ? g.ps.push(NOME[r.item.p]) : grupos.push({ q: r.item.q, ps: [NOME[r.item.p]], item: r.item }); });
+  if (!rs.length) { el.innerHTML = `<b>${esc(f.nome)}</b>: nenhum marco nas empresas e camadas seleccionadas.<span class="def">${esc(f.def)}</span>`; return; }
+  const grupos = []; rs.forEach(r => { const x = grupos.find(y => y.q === r.item.q); x ? x.es.push(nomeE(r.item.e)) : grupos.push({ q: r.item.q, es: [nomeE(r.item.e)], item: r.item }); });
   const g0 = grupos[0];
-  let txt = g0.ps.length === 1
-    ? `<b>${esc(f.nome)}</b> · Primeiro a chegar: ${esc(g0.ps[0])}, com «${esc(g0.item.t)}» (${esc(triLongo(g0.q))}).`
-    : `<b>${esc(f.nome)}</b> · Primeiros a chegar, no mesmo trimestre: ${esc(lista(g0.ps))} (${esc(triLongo(g0.q))}).`;
+  let txt = g0.es.length === 1
+    ? `<b>${esc(f.nome)}</b> · Primeiro a chegar: ${esc(g0.es[0])}, com «${esc(g0.item.t)}» (${esc(triLongo(g0.q))}).`
+    : `<b>${esc(f.nome)}</b> · Primeiros a chegar, no mesmo trimestre: ${esc(lista(g0.es))} (${esc(triLongo(g0.q))}).`;
   const resto = grupos.slice(1);
   if (resto.length) {
-    const mostra = resto.slice(0, 5).map(g => `${lista(g.ps)} (${triCurto(g.q)})`);
-    const mais = resto.slice(5).reduce((n, g) => n + g.ps.length, 0);
+    const mostra = resto.slice(0, 5).map(x => `${lista(x.es)} (${triCurto(x.q)})`);
+    const mais = resto.slice(5).reduce((n, x) => n + x.es.length, 0);
     txt += ` Seguiram-se ${esc(lista(mostra.concat(mais ? [`mais ${mais}`] : [])))}.`;
   }
+  const sem = EMP.filter(e => estado.activos.has(e) && !ch[e]).map(nomeE);
+  if (sem.length) txt += ` Sem marcos neste fio: ${esc(lista(sem))}.`;
   el.innerHTML = txt + `<span class="def">${esc(f.def)}</span>`;
 }
+
+/* ── Legenda (também filtra por camada) ──────────────────────────────── */
+const elLeg = document.getElementById('legenda');
+CAM.forEach(c => elLeg.insertAdjacentHTML('beforeend',
+  `<button type="button" class="cam" data-c="${c}" aria-pressed="true" title="${esc(CAMADAS[c].def)}">${g(c)}${esc(CAMADAS[c].plural)} <small>${ITEMS.filter(i => i.c === c).length}</small></button>`));
 
 /* ── Mapa ─────────────────────────────────────────────────────────────── */
 const grelha = document.getElementById('grelha');
@@ -453,28 +540,28 @@ function desenhaMapa() {
   while (k < TRIS.length) {
     const a = TRIS[k].slice(0, 4); let n = 0; while (k + n < TRIS.length && TRIS[k + n].startsWith(a)) n++;
     const ult = k + n === TRIS.length;
-    h += `<div class="g-ano${n === 1 ? ' curto' : ''}" style="grid-column: span ${n}" aria-hidden="true"><span class="a">${a}${ult ? '<small>até 9 dez</small>' : ''}</span></div>`;
+    h += `<div class="g-ano${n === 1 ? ' curto' : ''}" style="grid-column: span ${n}" aria-hidden="true"><span class="a">${a}${ult ? `<small>${esc(ate)}</small>` : ''}</span></div>`;
     k += n;
   }
   h += `<div class="g-canto" aria-hidden="true"></div>`;
   TRIS.forEach((q, k) => h += `<div class="g-tri${y0(q, k)}" aria-hidden="true">T${q.slice(-1)}</div>`);
-  // Linhas por produto
-  PRODS.forEach(p => {
-    const on = estado.activos.has(p) && passaTipo(p);
-    h += `<div class="lane${on ? '' : ' fora'}" style="--pc:var(--c-${p})"><i aria-hidden="true"></i>${esc(NOME[p])}</div>`;
+  // Uma linha por empresa
+  EMP.forEach(e => {
+    const on = estado.activos.has(e);
+    h += `<div class="lane${on ? '' : ' fora'}" style="--pc:var(--c-${e})"><b>${esc(nomeE(e))}</b><span>${esc(EMPRESAS[e].chatbot)}</span></div>`;
     TRIS.forEach((q, k) => {
-      const its = on ? ITEMS.filter(i => i.p === p && i.q === q) : [];
+      const its = on ? ITEMS.filter(i => i.e === e && i.q === q && estado.camadas.has(i.c)) : [];
       const cls = `cel${y0(q, k)}${anoPar(q)}`;
       if (!its.length) { h += `<div class="${cls}" aria-hidden="true"></div>`; return; }
-      const r = ch[p] && ch[p].item.q === q ? ch[p].rank : 0;
-      const sel = estado.sel && estado.sel.p === p && estado.sel.q === q;
+      const r = ch[e] && ch[e].item.q === q ? ch[e].rank : 0;
+      const sel = estado.sel && estado.sel.e === e && estado.sel.q === q;
       const nf = its.filter(doFio).length;
-      const lbl = `${NOME[p]}, ${triLongo(q)}: ${its.length} ${its.length === 1 ? 'marco' : 'marcos'}` +
+      const lbl = `${nomeE(e)}, ${triLongo(q)}: ${its.length} ${its.length === 1 ? 'marco' : 'marcos'}` +
         (estado.fio ? `, ${nf} no fio ${FIOS.find(f => f.id === estado.fio).nome}` : '') +
-        (r ? `, ${ordinal(r)} a chegar` : '') + '. ' + its.map(i => i.t).join('; ');
-      h += `<button type="button" class="${cls}" style="--pc:var(--c-${p})" data-p="${p}" data-q="${q}"` +
+        (r ? `, ${ordinal(r)} a chegar` : '') + '. ' + its.map(i => `${i.t} (${CAMADAS[i.c].nome.toLowerCase()})`).join('; ');
+      h += `<button type="button" class="${cls}" style="--pc:var(--c-${e})" data-e="${e}" data-q="${q}"` +
            ` aria-pressed="${sel}" aria-label="${esc(lbl)}" tabindex="-1">` +
-           `<span class="pts"${delay(k)} aria-hidden="true">${its.map(i => `<i class="pt ${doFio(i) ? 'on' : 'off'}"></i>`).join('')}</span>` +
+           `<span class="pts"${delay(k)} aria-hidden="true">${its.map(i => `<i class="pt ${i.c} ${doFio(i) ? 'on' : 'off'}"></i>`).join('')}</span>` +
            (r ? `<b class="ord" aria-hidden="true">${ordinal(r)}</b>` : '') + `</button>`;
     });
   });
@@ -489,43 +576,43 @@ function desenhaMapa() {
   grelha.innerHTML = h;
   // Foco itinerante: uma só célula no Tab
   const bs = [...grelha.querySelectorAll('button.cel')];
-  const alvo = bs.find(b => b.dataset.p + b.dataset.q === focoK) || bs.find(b => b.getAttribute('aria-pressed') === 'true') || bs[0];
+  const alvo = bs.find(b => b.dataset.e + b.dataset.q === focoK) || bs.find(b => b.getAttribute('aria-pressed') === 'true') || bs[0];
   if (alvo) alvo.tabIndex = 0;
   if (primeiraVez) { setTimeout(() => grelha.classList.remove('entra'), 1400); primeiraVez = false; }
   manchete(ch);
   desenhaDetalhe();
 }
 
-function celula(p, q) { return grelha.querySelector(`button.cel[data-p="${p}"][data-q="${q}"]`); }
+function celula(e, q) { return grelha.querySelector(`button.cel[data-e="${e}"][data-q="${q}"]`); }
 function vaiPara(b) {
   if (!b) return;
   grelha.querySelectorAll('button.cel').forEach(x => x.tabIndex = -1);
-  b.tabIndex = 0; b.focus(); focoK = b.dataset.p + b.dataset.q;
+  b.tabIndex = 0; b.focus(); focoK = b.dataset.e + b.dataset.q;
 }
-grelha.addEventListener('click', e => {
-  const b = e.target.closest('button.cel'); if (!b) return;
-  const { p, q } = b.dataset;
-  estado.sel = (estado.sel && estado.sel.p === p && estado.sel.q === q) ? null : { p, q };
-  focoK = p + q;
+grelha.addEventListener('click', ev => {
+  const b = ev.target.closest('button.cel'); if (!b) return;
+  const { e, q } = b.dataset;
+  estado.sel = (estado.sel && estado.sel.e === e && estado.sel.q === q) ? null : { e, q };
+  focoK = e + q;
   desenhaMapa();
-  const nb = celula(p, q); if (nb) nb.focus();
+  const nb = celula(e, q); if (nb) nb.focus();
 });
-grelha.addEventListener('keydown', e => {
-  const b = e.target.closest('button.cel'); if (!b) return;
-  const pi = PRODS.indexOf(b.dataset.p), qi = TRIS.indexOf(b.dataset.q);
-  const tem = (p, q) => celula(PRODS[p], TRIS[q]);
+grelha.addEventListener('keydown', ev => {
+  const b = ev.target.closest('button.cel'); if (!b) return;
+  const ei = EMP.indexOf(b.dataset.e), qi = TRIS.indexOf(b.dataset.q);
+  const tem = (e, q) => celula(EMP[e], TRIS[q]);
   let n = null;
-  if (e.key === 'ArrowRight') for (let q = qi + 1; q < TRIS.length && !n; q++) n = tem(pi, q);
-  if (e.key === 'ArrowLeft') for (let q = qi - 1; q >= 0 && !n; q--) n = tem(pi, q);
-  if (e.key === 'Home') for (let q = 0; q < TRIS.length && !n; q++) n = tem(pi, q);
-  if (e.key === 'End') for (let q = TRIS.length - 1; q >= 0 && !n; q--) n = tem(pi, q);
-  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-    const d = e.key === 'ArrowDown' ? 1 : -1;
-    for (let p = pi + d; p >= 0 && p < PRODS.length && !n; p += d)
-      for (let off = 0; off < TRIS.length && !n; off++) n = tem(p, qi + off) || tem(p, qi - off);
+  if (ev.key === 'ArrowRight') for (let q = qi + 1; q < TRIS.length && !n; q++) n = tem(ei, q);
+  if (ev.key === 'ArrowLeft') for (let q = qi - 1; q >= 0 && !n; q--) n = tem(ei, q);
+  if (ev.key === 'Home') for (let q = 0; q < TRIS.length && !n; q++) n = tem(ei, q);
+  if (ev.key === 'End') for (let q = TRIS.length - 1; q >= 0 && !n; q--) n = tem(ei, q);
+  if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+    const d = ev.key === 'ArrowDown' ? 1 : -1;
+    for (let e = ei + d; e >= 0 && e < EMP.length && !n; e += d)
+      for (let off = 0; off < TRIS.length && !n; off++) n = tem(e, qi + off) || tem(e, qi - off);
   }
-  if (e.key === 'Escape' && estado.sel) { estado.sel = null; desenhaMapa(); vaiPara(celula(b.dataset.p, b.dataset.q)); e.preventDefault(); return; }
-  if (n) { e.preventDefault(); vaiPara(n); n.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+  if (ev.key === 'Escape' && estado.sel) { estado.sel = null; desenhaMapa(); vaiPara(celula(b.dataset.e, b.dataset.q)); ev.preventDefault(); return; }
+  if (n) { ev.preventDefault(); vaiPara(n); n.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
 });
 
 /* ── Cartão (partilhado pelo detalhe e pelo percurso) ────────────────── */
@@ -533,8 +620,8 @@ function cartao(i) {
   const u = seguro(i.u);
   const acende = estado.fio && i.fios.includes(estado.fio);
   const tags = i.fios.map(id => { const f = FIOS.find(x => x.id === id); return `<span class="tag${id === estado.fio ? ' on' : ''}">${esc(f.nome.toLowerCase())}</span>`; }).join('');
-  return `<article class="cartao${acende ? ' acende' : ''}" style="--pc:var(--c-${i.p})">
-    <p class="prod"><i aria-hidden="true"></i>${esc(NOME[i.p])}</p>
+  return `<article class="cartao${acende ? ' acende' : ''}" style="--pc:var(--c-${i.e})">
+    <p class="prod">${g(i.c, i.e)}${esc(nomeE(i.e))} · ${esc(CAMADAS[i.c].nome)}</p>
     <h4>${esc(i.t)}</h4>
     <p class="d">${esc(i.d)}</p>
     ${tags || u ? `<div class="pe">${tags}${u ? `<a class="fonte" href="${esc(u)}" target="_blank" rel="noopener">fonte<span class="sr"> (abre noutra janela)</span> ↗</a>` : ''}</div>` : ''}
@@ -544,14 +631,14 @@ function cartao(i) {
 function desenhaDetalhe() {
   const el = document.getElementById('detalhe');
   if (!estado.sel) { el.innerHTML = `<p class="dica">Escolha um ponto do mapa para ver o que aconteceu nesse trimestre.</p>`; return; }
-  const { p, q } = estado.sel;
-  const its = ITEMS.filter(i => i.p === p && i.q === q && visivel(i));
+  const { e, q } = estado.sel;
+  const its = ITEMS.filter(i => i.e === e && i.q === q && visivel(i));
   if (!its.length) { estado.sel = null; return desenhaDetalhe(); }
-  el.innerHTML = `<div class="detalhe-cab"><h3>${esc(NOME[p])} · ${esc(triLongo(q))}</h3>
+  el.innerHTML = `<div class="detalhe-cab"><h3>${esc(nomeE(e))} · ${esc(triLongo(q))}</h3>
     <div class="detalhe-acoes"><button class="lig" type="button" id="ver-percurso">Ver o trimestre no percurso</button>
     <button class="lig" type="button" id="fechar">Fechar</button></div></div>
     <div class="cartoes">${its.map(cartao).join('')}</div>`;
-  document.getElementById('fechar').onclick = () => { estado.sel = null; desenhaMapa(); vaiPara(celula(p, q)); };
+  document.getElementById('fechar').onclick = () => { estado.sel = null; desenhaMapa(); vaiPara(celula(e, q)); };
   document.getElementById('ver-percurso').onclick = () => saltaPara(q);
 }
 
@@ -583,9 +670,10 @@ function desenhaCronica() {
     <section class="trim" id="q-${q}" data-q="${q}" aria-labelledby="h-${q}">
       <h3 class="trim-cab" tabindex="-1" id="h-${q}"><span class="ano">${q.slice(0, 4)}</span><span class="t">${ORD[q.slice(-1) - 1]} trimestre</span><span class="n">${porQ[q].length} ${porQ[q].length === 1 ? 'marco' : 'marcos'}</span></h3>
       <div class="cartoes">${porQ[q].map(cartao).join('')}</div>
-    </section>`).join('') : `<p class="vazio-msg">Nenhum produto seleccionado.</p>`;
-  const n = PRODS.filter(p => estado.activos.has(p) && passaTipo(p)).length;
-  document.getElementById('nfiltro').textContent = n === PRODS.length ? '' : `· ${n} de ${PRODS.length}`;
+    </section>`).join('') : `<p class="vazio-msg">Nenhuma empresa ou camada seleccionada.</p>`;
+  const n = estado.activos.size + estado.camadas.size, tot = EMP.length + CAM.length;
+  document.getElementById('nfiltro').textContent = n === tot ? '' : `· ${estado.activos.size} de ${EMP.length} empresas` +
+    (estado.camadas.size < CAM.length ? `, ${estado.camadas.size} de ${CAM.length} camadas` : '');
   observa();
 }
 elRegua.addEventListener('click', e => { const b = e.target.closest('button.r-q'); if (b) saltaPara(b.dataset.q); });
@@ -611,30 +699,29 @@ function observa() {
   elCron.querySelectorAll('.trim').forEach(s => obs.observe(s));
 }
 
-/* ── Filtros ──────────────────────────────────────────────────────────── */
+/* ── Filtros (empresas no painel; camadas no painel e na legenda do mapa) */
 const elChips = document.getElementById('chips'), elTipos = document.getElementById('tipos');
-PRODS.forEach(p => elChips.insertAdjacentHTML('beforeend',
-  `<button type="button" class="chip" data-p="${p}" style="--pc:var(--c-${p})" aria-pressed="true">${esc(NOME[p])}</button>`));
-[['aberto', 'Pesos abertos'], ['fechado', 'Serviço fechado']].forEach(([t, n]) => elTipos.insertAdjacentHTML('beforeend',
-  `<button type="button" class="chip" data-t="${t}" aria-pressed="true">${n}</button>`));
-function aplica() { desenhaMapa(); desenhaCronica(); }
-elChips.addEventListener('click', e => {
-  const b = e.target.closest('.chip'); if (!b) return; const p = b.dataset.p;
-  estado.activos.has(p) ? estado.activos.delete(p) : estado.activos.add(p);
-  b.setAttribute('aria-pressed', estado.activos.has(p)); aplica();
+EMP.forEach(e => elChips.insertAdjacentHTML('beforeend',
+  `<button type="button" class="chip" data-e="${e}" style="--pc:var(--c-${e})" aria-pressed="true">${esc(nomeE(e))}</button>`));
+CAM.forEach(c => elTipos.insertAdjacentHTML('beforeend',
+  `<button type="button" class="chip" data-c="${c}" aria-pressed="true">${g(c)}${esc(CAMADAS[c].plural)}</button>`));
+function sincroniza() {
+  document.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', String(estado.camadas.has(b.dataset.c))));
+  elChips.querySelectorAll('[data-e]').forEach(b => b.setAttribute('aria-pressed', String(estado.activos.has(b.dataset.e))));
+}
+function aplica() { sincroniza(); desenhaMapa(); desenhaCronica(); }
+elChips.addEventListener('click', ev => {
+  const b = ev.target.closest('.chip'); if (!b) return; const e = b.dataset.e;
+  estado.activos.has(e) ? estado.activos.delete(e) : estado.activos.add(e); aplica();
 });
-elTipos.addEventListener('click', e => {
-  const b = e.target.closest('.chip'); if (!b) return; const t = b.dataset.t;
-  estado.tipos.has(t) ? estado.tipos.delete(t) : estado.tipos.add(t);
-  b.setAttribute('aria-pressed', estado.tipos.has(t)); aplica();
-});
-document.getElementById('todos').onclick = () => {
-  PRODS.forEach(p => estado.activos.add(p)); estado.tipos = new Set(['aberto', 'fechado']);
-  document.querySelectorAll('#chips .chip, #tipos .chip').forEach(b => b.setAttribute('aria-pressed', 'true')); aplica();
-};
-document.getElementById('nenhum').onclick = () => {
-  estado.activos.clear(); document.querySelectorAll('#chips .chip').forEach(b => b.setAttribute('aria-pressed', 'false')); aplica();
-};
+function alternaCamada(ev) {
+  const b = ev.target.closest('[data-c]'); if (!b) return; const c = b.dataset.c;
+  estado.camadas.has(c) ? estado.camadas.delete(c) : estado.camadas.add(c); aplica();
+}
+elTipos.addEventListener('click', alternaCamada);
+elLeg.addEventListener('click', alternaCamada);
+document.getElementById('todos').onclick = () => { EMP.forEach(e => estado.activos.add(e)); CAM.forEach(c => estado.camadas.add(c)); aplica(); };
+document.getElementById('nenhum').onclick = () => { estado.activos.clear(); aplica(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { const d = document.getElementById('filtros'); if (d.open) { d.open = false; d.querySelector('summary').focus(); } } });
 document.addEventListener('click', e => { const d = document.getElementById('filtros'); if (d.open && !d.contains(e.target)) d.open = false; });
 

@@ -4,28 +4,63 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A evolução dos chatbots — GenAI:med</title>
-<meta name="description" content="Timeline das funcionalidades dos principais chatbots, por trimestre, de 2022 a 2026. Material de apoio do curso GenAI:med da Ciência e Letras.">
+<meta name="description" content="Timeline dos principais chatbots e modelos de IA, por trimestre, de 2022 a 2026: que empresa, que chatbot, que modelos fechados e abertos. Material de apoio do curso GenAI:med da Ciência e Letras.">
 <link rel="stylesheet" href="../../shared/landing.css">
 <style>
-  .lede { color: var(--cel-slate); max-width: 68ch; margin: 0; }
+  /* Texto secundário a #56616C: a ardósia #74808D dá 3,63:1 sobre #F3F3F3 e falha os 4,5:1 de texto. */
+  :root { --ink-2: #56616C; }
+  .lede { color: var(--cel-text); max-width: 68ch; margin: 0; }
+  .lede small { color: var(--ink-2); }
+  .lede a { color: var(--cel-primary); }
+
+  /* Forma = camada; cor = empresa */
+  .g { display: inline-block; width: 10px; height: 10px; flex: none; background: var(--pc, var(--cel-text)); vertical-align: -1px; }
+  .g.chatbot { border-radius: 2px; }
+  .g.fechado { border-radius: 50%; }
+  .g.aberto { border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 2px var(--pc, var(--cel-text)); }
+
+  .quem { margin-top: 8px; }
+  .quem h2 { margin-top: 0; }
+  .quem > p { color: var(--ink-2); max-width: 72ch; margin: 0 0 18px; }
+  .tabela { width: 100%; border-collapse: collapse; background: var(--cel-white); font-size: .9rem; }
+  .tabela th, .tabela td { text-align: left; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid #E4E4E4; }
+  .tabela thead th { font: 600 .75rem/1.3 var(--body-font); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); }
+  .tabela thead th .g { margin-right: 6px; }
+  .tabela tbody th { font: 600 .95rem/1.3 var(--heading-font); color: var(--cel-text); border-left: 3px solid var(--pc); white-space: nowrap; }
+  .tabela td { color: var(--cel-text); }
+  .tabela .nota { display: block; color: var(--ink-2); font-size: .8rem; }
+  .tabela .nada { color: var(--ink-2); }
+  @media (max-width: 720px) {
+    .tabela thead { display: none; }
+    .tabela, .tabela tbody, .tabela tr, .tabela th, .tabela td { display: block; width: 100%; }
+    .tabela tr { border-left: 3px solid var(--pc); margin-bottom: 10px; background: var(--cel-white); }
+    .tabela tbody th { border-left: 0; padding-bottom: 4px; }
+    .tabela td { border-bottom: 0; padding: 4px 14px; }
+    .tabela td:last-child { padding-bottom: 12px; }
+    .tabela td::before { content: attr(data-l); display: block; font: 600 .7rem/1.4 var(--body-font); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); }
+  }
+  .ideias { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 18px; }
+  .ideia { background: var(--cel-white); border-left: 3px solid var(--cel-secondary); padding: 16px 18px; }
+  .ideia h3 { font: 600 1rem/1.3 var(--heading-font); color: var(--cel-primary); margin: 0 0 6px; }
+  .ideia p { margin: 0; font-size: .88rem; line-height: 1.55; color: var(--cel-text); }
+
   .controls { position: sticky; top: 0; z-index: 5; background: var(--cel-bg);
-               border-bottom: 1px solid #E4E4E4; padding: 16px 0 14px; margin-top: 32px; }
+               border-bottom: 1px solid #E4E4E4; padding: 16px 0 14px; margin-top: 40px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { font: 600 0.82rem/1 var(--body-font); padding: 8px 14px; cursor: pointer;
-           background: var(--cel-white); color: var(--cel-slate);
+  .chip { font: 600 0.82rem/1 var(--body-font); padding: 8px 14px; cursor: pointer; min-height: 34px;
+           background: var(--cel-white); color: var(--cel-text);
            border: 1px solid #DCDCDC; border-left: 3px solid var(--pc);
            transition: background .12s, color .12s, opacity .12s; }
-  .chip[aria-pressed="true"] { color: var(--cel-text); background: var(--cel-white); }
-  .chip[aria-pressed="false"] { opacity: .42; border-left-color: #DCDCDC; }
+  .chip small { font-weight: 400; color: var(--ink-2); margin-left: 4px; }
+  .chip[aria-pressed="false"] { opacity: .45; border-left-color: #DCDCDC; }
   .chip:hover { background: #FAFAFA; }
   .tipos { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
   .tipos .lbl { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em;
                 font-weight: 600; color: var(--cel-secondary); margin-right: 2px; }
-  .tipo { font: 600 .8rem/1 var(--body-font); padding: 7px 13px; cursor: pointer;
+  .tipo { font: 600 .8rem/1 var(--body-font); padding: 7px 13px; cursor: pointer; min-height: 32px;
           background: var(--cel-white); border: 1px solid #DCDCDC; color: var(--cel-text);
-          transition: opacity .12s; }
-  .tipo[aria-pressed="false"] { opacity: .42; }
-  .tipos .nota { font-size: .75rem; color: var(--cel-slate); }
+          display: inline-flex; align-items: center; gap: 8px; transition: opacity .12s; }
+  .tipo[aria-pressed="false"] { opacity: .45; }
   .bulk { display: flex; gap: 14px; margin-top: 12px; }
   .bulk button { background: none; border: 0; padding: 0; cursor: pointer;
                   font: 400 0.8rem/1 var(--body-font); color: var(--cel-primary);
@@ -34,14 +69,14 @@
   .q h3 { font-family: var(--heading-font); font-weight: 600; font-size: 1.05rem;
            color: var(--cel-primary); margin: 0 0 4px; letter-spacing: .01em; }
   .q .rule { height: 1px; background: var(--cel-light); margin-bottom: 18px; }
-  .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
   .item { background: var(--cel-white); border-left: 3px solid var(--pc); padding: 16px 18px; }
-  .item .p { font-size: .7rem; text-transform: uppercase; letter-spacing: .1em;
-              font-weight: 600; color: var(--pc); }
+  .item .p { display: flex; align-items: center; gap: 7px; font-size: .7rem; text-transform: uppercase; letter-spacing: .1em;
+              font-weight: 600; color: var(--ink-2); }
   .item h4 { font-family: var(--heading-font); font-weight: 600; font-size: .98rem;
               margin: 6px 0 5px; color: var(--cel-text); }
-  .item p { margin: 0; font-size: .86rem; line-height: 1.5; color: var(--cel-slate); }
-  .empty { color: var(--cel-slate); font-size: .9rem; margin-top: 36px; }
+  .item p { margin: 0; font-size: .86rem; line-height: 1.5; color: var(--ink-2); }
+  .empty { color: var(--ink-2); font-size: .9rem; margin-top: 36px; }
   .item .fonte { display: inline-block; margin-top: 8px; font-size: .74rem; color: var(--cel-primary);
                  text-decoration: none; border-bottom: 1px solid var(--cel-light); }
 </style>
@@ -55,31 +90,24 @@
   <div class="accent-line"></div>
   <h1>A evolução dos chatbots, trimestre a trimestre</h1>
   <p class="lede">
-    De novembro de 2022 ao presente. Filtre por produto para comparar percursos — quem chegou
+    De novembro de 2022 ao presente. Cada entrada diz de que empresa é e se é um chatbot,
+    um modelo fechado ou um modelo aberto. Filtre para comparar percursos — quem chegou
     primeiro a cada funcionalidade, e quem foi atrás. Material de apoio do bloco 1.2.
-    <br><small>Atualizado a 9 de dezembro de 2026. As entradas com <em>fonte</em> remetem para o anúncio oficial do fabricante.</small>
+    <br><small>Atualizado a <span id="atualizado"></span>. As entradas com <em>fonte</em> remetem para o anúncio oficial do fabricante.
+    <a href="v.1.uiux/">Ver em mapa</a>.</small>
   </p>
 </header>
 
+<section class="quem" aria-labelledby="t-quem">
+  <h2 id="t-quem">Chatbot, modelo, empresa: quem é quem</h2>
+  <p>O chatbot é a aplicação que se usa. Por baixo corre um modelo, que pode ser fechado (só pelo serviço do fabricante) ou aberto (com pesos que se descarregam). A mesma empresa faz as duas coisas, e o mesmo modelo pode estar em vários chatbots.</p>
+  <table class="tabela" id="tabela"></table>
+  <div class="ideias" id="ideias"></div>
+</section>
+
 <div class="controls">
-  <div class="chips">
-    <button class="chip" data-p="chatgpt" style="--pc:#10A37F" aria-pressed="true">ChatGPT</button>
-    <button class="chip" data-p="claude" style="--pc:#C56A3E" aria-pressed="true">Claude</button>
-    <button class="chip" data-p="gemini" style="--pc:#3B82F6" aria-pressed="true">Gemini</button>
-    <button class="chip" data-p="copilot" style="--pc:#7C3AED" aria-pressed="true">Copilot</button>
-    <button class="chip" data-p="deepseek" style="--pc:#0E7FA6" aria-pressed="true">DeepSeek</button>
-    <button class="chip" data-p="llama" style="--pc:#D6297E" aria-pressed="true">Meta</button>
-    <button class="chip" data-p="grok" style="--pc:#5B6472" aria-pressed="true">Grok</button>
-    <button class="chip" data-p="mistral" style="--pc:#E2620C" aria-pressed="true">Mistral</button>
-    <button class="chip" data-p="qwen" style="--pc:#615CED" aria-pressed="true">Qwen</button>
-    <button class="chip" data-p="medgemma" style="--pc:#1E8E5A" aria-pressed="true">MedGemma</button>
-  </div>
-  <div class="tipos">
-    <span class="lbl">Acesso</span>
-    <button class="tipo" data-t="aberto" aria-pressed="true">Pesos abertos</button>
-    <button class="tipo" data-t="fechado" aria-pressed="true">Serviço fechado</button>
-    <span class="nota">Quem é <em>misto</em> — Mistral, Grok, Meta — aparece nos dois.</span>
-  </div>
+  <div class="chips" id="chips" role="group" aria-label="Empresas"></div>
+  <div class="tipos" id="tipos" role="group" aria-label="Camada"><span class="lbl" aria-hidden="true">Camada</span></div>
   <div class="bulk">
     <button id="all">Mostrar todos</button>
     <button id="none">Limpar</button>
@@ -95,29 +123,37 @@
 
 </div>
 
+<script src="dados.js"></script>
 <script>
-const ITEMS = [{"q":"2022-Q4","p":"chatgpt","t":"ChatGPT (GPT-3.5)","d":"Lançamento a 30 nov 2022 — 1M de utilizadores em 5 dias."},{"q":"2023-Q1","p":"chatgpt","t":"API + ChatGPT Plus","d":"Acesso por API e subscrição paga."},{"q":"2023-Q1","p":"claude","t":"Claude 1","d":"A Anthropic lança o primeiro Claude."},{"q":"2023-Q1","p":"copilot","t":"Bing Chat (com GPT-4)","d":"A Microsoft integra a IA no motor de busca."},{"q":"2023-Q1","p":"gemini","t":"Bard (anúncio)","d":"Google responde com o Bard, o futuro Gemini."},{"q":"2023-Q2","p":"chatgpt","t":"Plugins + navegação web","d":"O ChatGPT ganha ferramentas e app para telemóvel."},{"q":"2023-Q3","p":"claude","t":"Claude 2 · contexto 100k","d":"Janela de contexto muito maior; foco em documentos longos."},{"q":"2023-Q3","p":"llama","t":"Llama 2","d":"Meta lança um modelo aberto e de uso comercial."},{"q":"2023-Q3","p":"mistral","t":"Mistral 7B","d":"Startup europeia; modelo aberto e eficiente."},{"q":"2023-Q4","p":"chatgpt","t":"GPT-4 Turbo · GPTs · voz e visão","d":"Assistentes personalizados (GPTs), GPT-4V e DALL·E 3."},{"q":"2023-Q4","p":"copilot","t":"Copilot","d":"O Bing Chat passa a Copilot; entra no Windows e no Microsoft 365."},{"q":"2023-Q4","p":"gemini","t":"Gemini 1.0","d":"O Bard passa a Gemini (Ultra/Pro/Nano)."},{"q":"2023-Q4","p":"grok","t":"Grok (anúncio)","d":"A xAI, de Elon Musk, entra na corrida."},{"q":"2023-Q4","p":"mistral","t":"Mixtral 8x7B","d":"Arquitetura 'mixture-of-experts', aberta."},{"q":"2024-Q1","p":"chatgpt","t":"Sora (vídeo, pré-visualização)","d":"Geração de vídeo a partir de texto."},{"q":"2024-Q1","p":"claude","t":"Claude 3 (Opus/Sonnet/Haiku)","d":"Família de três tamanhos; salto de qualidade."},{"q":"2024-Q1","p":"copilot","t":"Copilot Pro · GPTs","d":"Versão paga e assistentes personalizados no Office."},{"q":"2024-Q1","p":"gemini","t":"Gemini 1.5 · 1M tokens","d":"Contexto gigante (livros inteiros de uma vez)."},{"q":"2024-Q1","p":"mistral","t":"Mistral Large","d":"Modelo de topo da Mistral."},{"q":"2024-Q2","p":"chatgpt","t":"GPT-4o · multimodal em tempo real","d":"Texto, voz e imagem no mesmo modelo, em direto."},{"q":"2024-Q2","p":"claude","t":"Claude 3.5 Sonnet · Artifacts","d":"Melhor código; painel para criar artefactos."},{"q":"2024-Q2","p":"gemini","t":"Gemini no Workspace","d":"Integração no Gmail, Docs e Android."},{"q":"2024-Q3","p":"chatgpt","t":"OpenAI o1 · raciocínio","d":"Modelos que 'pensam' antes de responder."},{"q":"2024-Q3","p":"grok","t":"Grok-2","d":"Segunda geração, com geração de imagem."},{"q":"2024-Q3","p":"llama","t":"Llama 3.1 405B · 3.2 visão","d":"Modelo aberto gigante; versões com visão."},{"q":"2024-Q4","p":"chatgpt","t":"Canvas · Sora lançado","d":"Edição lado-a-lado; vídeo disponível."},{"q":"2024-Q4","p":"claude","t":"Claude 3.5 · 'computer use'","d":"Primeiro passo agente: controla o computador."},{"q":"2024-Q4","p":"copilot","t":"Copilot no Microsoft 365","d":"Integrado no Word, Excel, Outlook e Teams."},{"q":"2024-Q4","p":"deepseek","t":"DeepSeek-V3","d":"Modelo aberto chinês, muito forte e barato."},{"q":"2024-Q4","p":"gemini","t":"Gemini 2.0 · agentic","d":"Orientado a agentes; Flash rápido."},{"q":"2024-Q4","p":"llama","t":"Llama 3.3 70B","d":"Desempenho de topo num modelo mais pequeno."},{"q":"2025-Q1","p":"chatgpt","t":"Operator · Deep Research","d":"Agente que navega e faz tarefas; investigação automática."},{"q":"2025-Q1","p":"claude","t":"Claude 3.7 · raciocínio híbrido","d":"Responde depressa ou 'pensa' conforme a tarefa."},{"q":"2025-Q1","p":"deepseek","t":"DeepSeek-R1 · raciocínio aberto","d":"Abala o mercado: raciocínio ao nível dos melhores, aberto."},{"q":"2025-Q1","p":"grok","t":"Grok-3","d":"Salto de capacidade da xAI."},{"q":"2025-Q1","p":"mistral","t":"Mistral Small 3 · Le Chat","d":"App própria; modelo compacto."},{"q":"2025-Q2","p":"chatgpt","t":"Imagens no GPT-4o","d":"Geração de imagem integrada (a onda 'Ghibli')."},{"q":"2025-Q2","p":"claude","t":"Claude 4 (Opus/Sonnet)","d":"Nova geração; forte em código e agentes."},{"q":"2025-Q2","p":"copilot","t":"Agentes no Copilot","d":"Agentes (Researcher, Analyst) para tarefas de trabalho."},{"q":"2025-Q2","p":"gemini","t":"Gemini 2.5 Pro","d":"Raciocínio 'Deep Think'; topo de tabela."},{"q":"2025-Q2","p":"llama","t":"Llama 4 (Scout/Maverick)","d":"Nova geração aberta, multimodal."},{"q":"2025-Q2","p":"medgemma","t":"MedGemma","d":"Variantes do Gemma 3 para texto e imagem médica: 4B multimodal e 27B de texto. Anunciado no Google I/O."},{"q":"2025-Q2","p":"mistral","t":"Magistral · Devstral","d":"Modelos de raciocínio e de código."},{"q":"2025-Q2","p":"qwen","t":"Qwen3","d":"Série aberta sob Apache 2.0, de 1.7B a 235B. O topo de gama é Mixture-of-Experts (235B totais, 22B activos)."},{"q":"2025-Q3","p":"chatgpt","t":"GPT-5","d":"Nova geração da OpenAI."},{"q":"2025-Q3","p":"claude","t":"Claude Sonnet 4.5","d":"Foco em agentes e uso prolongado."},{"q":"2025-Q3","p":"deepseek","t":"DeepSeek-V3.1","d":"Atualização do modelo aberto."},{"q":"2025-Q3","p":"grok","t":"Grok-4","d":"Topo de capacidade da xAI."},{"q":"2025-Q3","p":"medgemma","t":"MedGemma 27B multimodal · MedSigLIP","d":"O 27B ganha visão; chega o MedSigLIP (0.9B) para classificação de imagem sem treino prévio."},{"q":"2025-Q3","p":"qwen","t":"Qwen3-2507","d":"Janela de contexto sobe a 1 milhão de tokens."},{"q":"2025-Q4","p":"chatgpt","t":"GPT-5.1 · navegador Atlas","d":"O Atlas, navegador com o ChatGPT integrado, sai em outubro; o GPT-5.1 em novembro."},{"q":"2025-Q4","p":"claude","t":"Claude Haiku 4.5 · Opus 4.5","d":"Haiku 4.5 em outubro, rápido e barato; Opus 4.5 em novembro, o topo de gama."},{"q":"2025-Q4","p":"deepseek","t":"DeepSeek-V3.2","d":"Continuação da série aberta."},{"q":"2025-Q4","p":"gemini","t":"Gemini 3","d":"Nova geração da Google."},{"q":"2025-Q4","p":"mistral","t":"Mistral 3 (Large 3)","d":"Nova geração europeia."},{"q":"2026-Q1","p":"chatgpt","t":"GPT-5.x","d":"Atualizações sucessivas do GPT-5."},{"q":"2026-Q1","p":"claude","t":"Claude Opus 4.6","d":"Atualização de topo."},{"q":"2026-Q1","p":"gemini","t":"Gemini 3.x Pro","d":"Refinamento da geração 3."},{"q":"2026-Q1","p":"grok","t":"Grok 4.x","d":"Nova iteração da xAI."},{"q":"2026-Q1","p":"medgemma","t":"MedGemma 1.5 · MedASR","d":"A 13 jan: TC, RM, histopatologia, imagem longitudinal e leitura de documentos clínicos. O MedASR faz ditado médico com menos 58% de erros em RX de tórax."},{"q":"2026-Q1","p":"mistral","t":"Mistral Small 4","d":"A 16 mar: um só modelo multimodal para instruções, raciocínio e código, sob Apache 2.0.","u":"https://mistral.ai/news/mistral-small-4/"},{"q":"2026-Q1","p":"qwen","t":"Qwen3.5","d":"Sai a 16 fev com um MoE de 397B-A17B; os tamanhos médios a 24 fev e os pequenos (9B a 0.8B) a 2 mar."},{"q":"2026-Q2","p":"chatgpt","t":"GPT-5.5","d":"A 23 abr: mais forte em código, uso do computador e trabalho de conhecimento. A 5 mai, o GPT-5.5 Instant passa a modelo por omissão no ChatGPT.","u":"https://openai.com/index/introducing-gpt-5-5/"},{"q":"2026-Q2","p":"claude","t":"Claude Fable 5 · Sonnet 5","d":"Fable 5 a 9 jun, o modelo de topo; Sonnet 5 a 30 jun.","u":"https://www.anthropic.com/news/claude-fable-5-mythos-5"},{"q":"2026-Q2","p":"deepseek","t":"DeepSeek-V4 (pré-visualização)","d":"A 24 abr: V4-Pro e V4-Flash, de pesos abertos, com contexto de 1 milhão de tokens.","u":"https://api-docs.deepseek.com/news/news260424/"},{"q":"2026-Q2","p":"gemini","t":"Gemini 3.5 Flash","d":"A 19 mai, no Google I/O: família 3.5, orientada a agentes. O 3.5 Flash passa a modelo por omissão na app Gemini.","u":"https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-5/"},{"q":"2026-Q2","p":"llama","t":"Muse Spark","d":"A 8 abr: primeiro modelo da Meta Superintelligence Labs, já sem a marca Llama e sem pesos abertos. Não há Llama novo desde o Llama 4.","u":"https://ai.meta.com/blog/introducing-muse-spark-msl/"},{"q":"2026-Q2","p":"mistral","t":"Mistral Medium 3.5","d":"A 28 abr: modelo denso de 128B, de pesos abertos, com agentes de código remotos no Vibe.","u":"https://docs.mistral.ai/models/mistral-medium-3-5-26-04"},{"q":"2026-Q2","p":"qwen","t":"Qwen3.6","d":"35B-A3B a 16 abr e 27B a 22 abr."},{"q":"2026-Q3","p":"chatgpt","t":"Agentes que constroem","d":"Ferramentas que geram apps a partir de instruções em linguagem natural."},{"q":"2026-Q3","p":"chatgpt","t":"GPT-6 Astra","d":"A 3 set: primeiro modelo da geração 6, para organizações e planos pagos.","u":"https://openai.com/index/gpt-6-astra/"},{"q":"2026-Q3","p":"chatgpt","t":"GPTs vão ser retirados","d":"A 11 set a OpenAI anuncia o fim dos GPTs personalizados. Passam a plugins: as instruções viram uma skill.","u":"https://help.openai.com/en/articles/6825453-chatgpt-release-notes"},{"q":"2026-Q3","p":"chatgpt","t":"1,2 mil milhões por semana","d":"Utilizadores semanais do ChatGPT anunciados no DevDay, a 29 set. Um ano antes eram 800 milhões.","u":"https://openai.com/index/devday-2026-recap/"},{"q":"2026-Q3","p":"chatgpt","t":"GPT-6.1 Sol","d":"A 29 set, no DevDay: perto do GPT-6 Astra a um quinto do preço. No ChatGPT Work e no Codex, ainda não no chat.","u":"https://openai.com/index/introducing-gpt-6-1-sol/"},{"q":"2026-Q3","p":"claude","t":"Claude Opus 5 · família 5.5","d":"Opus 5 a 24 jul. A família 5.5 começa com o Opus 5.5 (22 set) e o Sonnet 5.5 (28 set).","u":"https://www.anthropic.com/news/claude-opus-5"},{"q":"2026-Q3","p":"claude","t":"Claude Fable 5.1","d":"A 1 set, com o Mythos 5.1: sucede ao Fable 5 como modelo de topo."},{"q":"2026-Q3","p":"copilot","t":"Novo Copilot: Home, Code, Autopilot","d":"A 25 set: Chat e Cowork num só ponto de partida, criação de soluções sem programar, e um agente que trabalha em segundo plano.","u":"https://blogs.microsoft.com/blog/2026/09/25/introducing-the-new-copilot-with-home-code-and-autopilot/"},{"q":"2026-Q3","p":"deepseek","t":"DeepSeek-V4-Pro · V4.1-Flash","d":"V4-Pro em versão final a 13 ago; V4.1-Flash, com visão, a 10 set.","u":"https://api-docs.deepseek.com/news/news260813/"},{"q":"2026-Q3","p":"gemini","t":"Gemini 3.7 Flash","d":"Anunciado em agosto, no resumo mensal da Google.","u":"https://blog.google/innovation-and-ai/technology/google-ai-updates-august-2026/"},{"q":"2026-Q3","p":"gemini","t":"Skills no Gemini","d":"A 30 set: instruções reutilizáveis, chamadas com /. Vão substituir os Gems.","u":"https://blog.google/products-and-platforms/products/gemini/automate-tasks-with-skills/"},{"q":"2026-Q3","p":"gemini","t":"Gemini 3.8 Flash","d":"A 2 set: terceiro Flash em seis semanas, mais forte em código e agentes. Sai com uma variante para cibersegurança, de acesso restrito."},{"q":"2026-Q3","p":"gemini","t":"Gemini 4 Argon","d":"A 30 set: novo modelo de topo, para raciocínio longo em engenharia de software, trabalho jurídico e financeiro e cibersegurança. Começa restrito a defensores de cibersegurança.","u":"https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-argon/"},{"q":"2026-Q3","p":"grok","t":"Grok 4.5","d":"A 22 jul chega à app, à web e ao X.","u":"https://x.ai/news/grok-4-5-everywhere"},{"q":"2026-Q3","p":"grok","t":"Grok 4.7","d":"A 21 set: contexto de 500 mil tokens, ao mesmo preço do 4.6. Chega primeiro à API e a ferramentas de código, depois à app."},{"q":"2026-Q3","p":"llama","t":"Muse Spark 1.1 · Meta Model API","d":"A 9 jul: melhor em uso de ferramentas, do computador e em código; abre a API de modelos da Meta.","u":"https://ai.meta.com/blog/introducing-muse-spark-meta-model-api/"},{"q":"2026-Q3","p":"qwen","t":"Qwen3.8","d":"Primeira vez que um modelo de classe Qwen-Max sai em aberto (12 e 14 ago). Controlo de esforço de raciocínio por parâmetro."},{"q":"2026-Q4","p":"chatgpt","t":"GPT-6 para todos","d":"A 7 out o GPT-6 chega a todos os utilizadores do ChatGPT, incluindo o plano gratuito.","u":"https://openai.com/index/gpt-6-for-everyone/"},{"q":"2026-Q4","p":"chatgpt","t":"GPTs deixam de funcionar","d":"A 11 dez. Quem os usa deve migrá-los para plugins antes dessa data.","u":"https://help.openai.com/en/articles/6825453-chatgpt-release-notes"},{"q":"2026-Q4","p":"chatgpt","t":"GPT-6.1 Terra","d":"A 26 out: mais rápido e a metade do preço, forte em uso do computador. Planos pagos, no ChatGPT Work e no Codex.","u":"https://x.com/OpenAI/status/2114780711664398349"},{"q":"2026-Q4","p":"chatgpt","t":"Empresas no ChatGPT · Wallet","d":"A 10 nov, perfis de empresas e agentes para negócios; a 13 nov, a Wallet deixa os agentes pagar sem verem o cartão (Pro, EUA, acesso limitado).","u":"https://openai.com/index/introducing-businesses-chatgpt/"},{"q":"2026-Q4","p":"chatgpt","t":"GPT-6.2 Astra e Sol","d":"A 17 nov: o Astra é o novo modelo de topo; o Sol, o modelo eficiente para o dia a dia. Planos pagos, no ChatGPT Work e no Codex, ainda não no chat.","u":"https://openai.com/index/introducing-gpt-6-2-astra-sol/"},{"q":"2026-Q4","p":"claude","t":"Claude Haiku 5.5","d":"A 7 out: o modelo rápido e barato da família 5.5, com contexto de 1 milhão de tokens.","u":"https://www.anthropic.com/system-cards"},{"q":"2026-Q4","p":"claude","t":"Claude Fable 5.2","d":"A 9 nov: o modelo mais capaz da Anthropic para trabalho técnico, mais rápido e mais barato que o 5.1. O Mythos 5.2 fica reservado a organizações verificadas de ciências da vida e cibersegurança.","u":"https://www.anthropic.com/claude-fable-and-mythos-5-2"},{"q":"2026-Q4","p":"copilot","t":"Autopilot e Workspaces para todos","d":"Lançados aos Insiders em outubro, chegam a todos em novembro, com projetos e um plugin jurídico no Word.","u":"https://techcommunity.microsoft.com/blog/microsoft-copilot-blog/what%E2%80%99s-new-in-microsoft-copilot--october-2026/4568528"},{"q":"2026-Q4","p":"gemini","t":"Gems retirados","d":"A partir de novembro nas contas pessoais; no Workspace, março 2027 (empresas) e junho 2027 (ensino).","u":"https://blog.google/products-and-platforms/products/gemini/automate-tasks-with-skills/"},{"q":"2026-Q4","p":"gemini","t":"Gemini 4 Argon e Carbon","d":"O Argon chega à app Gemini a 13 out; o Carbon, também de raciocínio longo, fica disponível a 10 nov.","u":"https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/"},{"q":"2026-Q4","p":"gemini","t":"Gemini 4 Hydrogen","d":"A 12 nov: o modelo rápido da geração 4, para o dia a dia e agentes. Chega a todos na app Gemini e na Pesquisa Google.","u":"https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/"},{"q":"2026-Q4","p":"gemini","t":"Gemini 4 Live · Live Translate","d":"A 2 dez: voz em tempo real mais rápida na app Gemini. O Live Translate traduz a fala em mais de 70 línguas, no Google Tradutor e no Meet.","u":"https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/"},{"q":"2026-Q4","p":"gemini","t":"Nano Banana 3","d":"A 8 dez: novo modelo de imagem na app Gemini, com edição objeto a objeto e fundos transparentes. As imagens levam a marca SynthID e credenciais C2PA.","u":"https://blog.google/innovation-and-ai/products/gemini-app/nano-banana-3-gemini-app/"},{"q":"2026-Q4","p":"llama","t":"Muse Wonder","d":"A 12 out: os primeiros modelos de fronteira da Meta, Wonder e Wonder Full, pensados para agentes. Por API e no Muse Code.","u":"https://about.fb.com/news/2026/10/introducing-muse-wonder-models/"},{"q":"2026-Q4","p":"llama","t":"Muse chega à UE","d":"A 7 dez: o Muse, agente pessoal da Meta lançado nos EUA a 8 set, fica disponível na UE, na app e na web, para maiores de 18 anos.","u":"https://about.fb.com/news/2026/12/meet-muse-your-personal-ai-agent-now-in-the-eu/"},{"q":"2026-Q4","p":"medgemma","t":"MedGemma 2","d":"A 3 dez, sobre o Gemma 4: um 26B (MoE) e um E4B que corre no telemóvel. Consulta o processo clínico em FHIR, calcula scores clínicos e cita orientações. Pesos abertos, para quem desenvolve: não vem aprovado para uso clínico.","u":"https://blog.google/innovation-and-ai/technology/health/medgemma-2/"},{"q":"2026-Q4","p":"mistral","t":"Mistral Large 4","d":"Pré-visualização a 6 out; pesos abertos no fim de outubro. Treinado em centros de dados europeus.","u":"https://mistral.ai/news/mistral-large-4/"},{"q":"2026-Q4","p":"qwen","t":"Qwen4-35B-A3B","d":"A 4 dez: o primeiro Qwen4 de pesos abertos, sob Apache 2.0. Multimodal (texto, imagem e vídeo), com contexto de 1 milhão de tokens. O topo de gama, Qwen4-Max, fica só por API.","u":"https://huggingface.co/blog/qwen4"}];
-const COR = {"chatgpt": "#10A37F", "claude": "#C56A3E", "gemini": "#3B82F6", "copilot": "#7C3AED", "deepseek": "#0E7FA6", "llama": "#D6297E", "grok": "#5B6472", "mistral": "#E2620C", "qwen": "#615CED", "medgemma": "#1E8E5A"};
-const NOME = {"chatgpt": "ChatGPT", "claude": "Claude", "gemini": "Gemini", "copilot": "Copilot", "deepseek": "DeepSeek", "llama": "Meta", "grok": "Grok", "mistral": "Mistral", "qwen": "Qwen", "medgemma": "MedGemma"};
-const TIPO = {"chatgpt": "fechado", "claude": "fechado", "gemini": "fechado", "copilot": "fechado", "grok": "misto", "mistral": "misto", "llama": "misto", "deepseek": "aberto", "qwen": "aberto", "medgemma": "aberto"};
-const esc = t => t.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-const activos = new Set(Object.keys(NOME));
-const tipos = new Set(['aberto', 'fechado']);
-// 'misto' passa se qualquer um dos dois estiver activo
-const passaTipo = p => TIPO[p] === 'misto' ? tipos.size > 0 : tipos.has(TIPO[p]);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const seguro = u => /^https:\/\//.test(u || '') ? u : null;
+const ORD = Object.keys(EMPRESAS), CAM = Object.keys(CAMADAS);
+const activos = new Set(ORD), camadas = new Set(CAM);
+const g = (c, e) => `<span class="g ${c}"${e ? ` style="--pc:${EMPRESAS[e].cor}"` : ''} aria-hidden="true"></span>`;
+document.getElementById('atualizado').textContent = ATUALIZADO;
 
-function rotuloQ(q) {
-  const [ano, tri] = q.split('-');
-  return `${tri} · ${ano}`;
-}
+// Quem é quem
+document.getElementById('tabela').innerHTML =
+  `<caption class="sr" style="position:absolute;left:-9999px">Empresas, os seus chatbots e os seus modelos</caption>
+   <thead><tr><th scope="col">Empresa</th><th scope="col">${g('chatbot')}Chatbot</th><th scope="col">${g('fechado')}Modelos fechados</th><th scope="col">${g('aberto')}Modelos abertos</th></tr></thead>
+   <tbody>${ORD.map(e => { const x = EMPRESAS[e]; const v = s => s ? esc(s) : '<span class="nada">nenhum</span>';
+     return `<tr style="--pc:${x.cor}"><th scope="row">${esc(x.nome)}</th>
+       <td data-l="Chatbot">${esc(x.chatbot)}${x.nota ? `<span class="nota">${esc(x.nota)}</span>` : ''}</td>
+       <td data-l="Modelos fechados">${v(x.fechados)}</td><td data-l="Modelos abertos">${v(x.abertos)}</td></tr>`; }).join('')}</tbody>`;
+document.getElementById('ideias').innerHTML = IDEIAS.map(i => `<div class="ideia"><h3>${esc(i.t)}</h3><p>${esc(i.d)}</p></div>`).join('');
+
+// Filtros
+document.getElementById('chips').innerHTML = ORD.map(e =>
+  `<button class="chip" data-e="${e}" style="--pc:${EMPRESAS[e].cor}" aria-pressed="true">${esc(EMPRESAS[e].nome)}<small>${esc(EMPRESAS[e].chatbot)}</small></button>`).join('');
+document.getElementById('tipos').insertAdjacentHTML('beforeend', CAM.map(c =>
+  `<button class="tipo" data-c="${c}" aria-pressed="true" title="${esc(CAMADAS[c].def)}">${g(c)}${esc(CAMADAS[c].plural)}</button>`).join(''));
+
+function rotuloQ(q) { const [ano, tri] = q.split('-'); return `${tri} · ${ano}`; }
 
 function render() {
   const out = document.getElementById('out');
-  const vis = ITEMS.filter(i => activos.has(i.p) && passaTipo(i.p));
-  if (!vis.length) {
-    out.innerHTML = '<p class="empty">Nenhum produto seleccionado.</p>';
-    return;
-  }
+  const vis = ITEMS.filter(i => activos.has(i.e) && camadas.has(i.c));
+  if (!vis.length) { out.innerHTML = '<p class="empty">Nenhuma empresa ou camada seleccionada.</p>'; return; }
   const porQ = {};
   vis.forEach(i => (porQ[i.q] = porQ[i.q] || []).push(i));
   out.innerHTML = Object.keys(porQ).sort().map(q => `
@@ -125,32 +161,29 @@ function render() {
       <h3>${rotuloQ(q)}</h3>
       <div class="rule"></div>
       <div class="items">
-        ${porQ[q].map(i => `
-          <article class="item" style="--pc:${COR[i.p]}">
-            <span class="p">${NOME[i.p]}</span>
+        ${porQ[q].map(i => { const u = seguro(i.u); return `
+          <article class="item" style="--pc:${EMPRESAS[i.e].cor}">
+            <span class="p">${g(i.c, i.e)}${esc(EMPRESAS[i.e].nome)} · ${esc(CAMADAS[i.c].nome)}</span>
             <h4>${esc(i.t)}</h4>
             <p>${esc(i.d)}</p>
-            ${i.u ? `<a class="fonte" href="${esc(i.u)}" target="_blank" rel="noopener">fonte</a>` : ''}
-          </article>`).join('')}
+            ${u ? `<a class="fonte" href="${esc(u)}" target="_blank" rel="noopener">fonte</a>` : ''}
+          </article>`; }).join('')}
       </div>
     </section>`).join('');
 }
 
-document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
-  const p = b.dataset.p;
-  activos.has(p) ? activos.delete(p) : activos.add(p);
-  b.setAttribute('aria-pressed', activos.has(p));
-  render();
-}));
-document.querySelectorAll('.tipo').forEach(b => b.addEventListener('click', () => {
-  const t = b.dataset.t;
-  tipos.has(t) ? tipos.delete(t) : tipos.add(t);
-  b.setAttribute('aria-pressed', tipos.has(t));
-  render();
-}));
+document.getElementById('chips').addEventListener('click', ev => {
+  const b = ev.target.closest('.chip'); if (!b) return; const e = b.dataset.e;
+  activos.has(e) ? activos.delete(e) : activos.add(e);
+  b.setAttribute('aria-pressed', activos.has(e)); render();
+});
+document.getElementById('tipos').addEventListener('click', ev => {
+  const b = ev.target.closest('.tipo'); if (!b) return; const c = b.dataset.c;
+  camadas.has(c) ? camadas.delete(c) : camadas.add(c);
+  b.setAttribute('aria-pressed', camadas.has(c)); render();
+});
 document.getElementById('all').addEventListener('click', () => {
-  Object.keys(NOME).forEach(p => activos.add(p));
-  tipos.add('aberto'); tipos.add('fechado');
+  ORD.forEach(e => activos.add(e)); CAM.forEach(c => camadas.add(c));
   document.querySelectorAll('.chip, .tipo').forEach(b => b.setAttribute('aria-pressed', 'true'));
   render();
 });
