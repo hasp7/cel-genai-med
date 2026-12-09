@@ -48,6 +48,15 @@ check('quatro abas de fornecedor', $$('.aba').length === 4, $$('.aba').length);
 check('fontes incluem Google', $$('#lista-fontes li').some(li => li.textContent.startsWith('Google')));
 check('lista de fontes preenchida', $$('#lista-fontes li').length >= 4);
 check('camada 2 escondida no arranque', $('#camada2').hidden);
+check('secções são painéis fechados à partida',
+  $$('#secoes details.sec').length === 8 && $$('#secoes details.sec').every(d => !d.open));
+check('aviso de privacidade removido', !d.querySelector('.privado'));
+check('língua pt-PT para hifenização', d.documentElement.lang === 'pt-PT');
+$('#btn-abrir-todas').dispatchEvent(new w.Event('click'));
+check('abrir todas abre os 8 painéis', $$('#secoes details.sec').every(d => d.open)
+  && $('#btn-abrir-todas').getAttribute('aria-expanded') === 'true');
+$('#btn-abrir-todas').dispatchEvent(new w.Event('click'));
+check('fechar todas volta a fechar', $$('#secoes details.sec').every(d => !d.open));
 
 // escrever numa secção dispara avisos
 const ta = $('#ta-a');
@@ -55,6 +64,8 @@ ta.value = 'Tenho 30 anos de experiência e licenciei-me em Coimbra.';
 ta.dispatchEvent(new w.Event('input'));
 check('aviso de biografia aparece', $$('#av-a li').length > 0, $$('#av-a li').length);
 check('secção marcada como preenchida', $('#sec-a').classList.contains('preenchida'));
+check('cabeçalho fechado mostra palavras e avisos',
+  /\d+ palavras · \d+ avisos?/.test($('#sec-a .sec-estado').textContent), $('#sec-a .sec-estado').textContent);
 check('saída do perfil recebe o texto', ($('#saida pre')||{textContent:''}).textContent.includes('Coimbra'));
 
 // exemplo: divulgação com estado e "usar como ponto de partida"

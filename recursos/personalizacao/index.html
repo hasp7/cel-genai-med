@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,10 +19,6 @@
   .painel[hidden] { display: none; }
 
   /* ---- privacidade ---- */
-  .privado { display: flex; gap: 10px; align-items: flex-start; background: var(--cel-white);
-             border-left: 3px solid var(--cel-secondary); padding: 12px 16px;
-             font-size: .84rem; color: var(--cel-slate); margin: 20px 0 0; }
-  .privado strong { color: var(--cel-text); font-weight: 600; }
 
   /* ---- secções do construtor ---- */
   .sec { background: var(--cel-white); border-left: 3px solid var(--cel-light);
@@ -199,6 +195,47 @@
   .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden;
                clip: rect(0 0 0 0); white-space: nowrap; }
   @media (prefers-reduced-motion: reduce) { .exemplo-btn::before { transition: none; } }
+
+  /* ---- secções recolhíveis ---- */
+  .secoes-topo { display: flex; justify-content: flex-end; margin: 0 0 8px; }
+  details.sec { padding: 0; }
+  details.sec > summary.sec-cab { list-style: none; cursor: pointer; padding: 16px 22px;
+                                  min-height: 32px; align-items: center; }
+  details.sec > summary.sec-cab::-webkit-details-marker { display: none; }
+  details.sec > summary.sec-cab::after { content: "\25B8"; color: var(--cel-secondary);
+                                         transition: transform .15s var(--cel-ease); }
+  details.sec[open] > summary.sec-cab::after { transform: rotate(90deg); }
+  details.sec > summary.sec-cab:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+  details.sec > summary.sec-cab:focus-visible { outline: 2px solid var(--cel-primary); outline-offset: -2px; }
+  .sec-corpo { padding: 0 22px 20px; }
+  .sec-corpo > .sec-ajuda { margin-top: 0; }
+  .sec-estado { font-size: .8rem; color: var(--cel-slate); font-variant-numeric: tabular-nums; }
+  .sec-cab .sec-camada { margin-left: auto; }
+  @media (pointer: coarse) { details.sec > summary.sec-cab { min-height: 44px; } }
+  @media (prefers-reduced-motion: reduce) { details.sec > summary.sec-cab::after { transition: none; } }
+
+  /* ---- texto corrido justificado, com hifenização portuguesa ---- */
+  .lede, .section-note, .sec-ajuda, .achado dd, .placar .nota, .placar .travao, .bloco .vazio2 {
+    text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
+
+  /* Ecrãs estreitos: cabeçalho dos painéis em grelha fixa, e texto alinhado à esquerda —
+     numa coluna de ~40 caracteres o justificado abre buracos entre palavras. */
+  @media (max-width: 620px) {
+    details.sec > summary.sec-cab { display: grid; grid-template-columns: 26px 1fr auto;
+                                    column-gap: 12px; row-gap: 3px; align-items: center;
+                                    padding: 14px 16px; }
+    details.sec > summary.sec-cab .sec-letra { grid-column: 1; grid-row: 1 / span 2; }
+    details.sec > summary.sec-cab h3 { grid-column: 2; grid-row: 1; }
+    details.sec > summary.sec-cab .sec-estado { grid-column: 2; grid-row: 2; }
+    details.sec > summary.sec-cab .sec-camada { grid-column: 3; grid-row: 1; margin-left: 0;
+                                                justify-self: end; text-align: right; }
+    details.sec > summary.sec-cab::after { grid-column: 3; grid-row: 2; justify-self: end; }
+    .sec-corpo { padding: 0 16px 18px; }
+  }
+  @media (max-width: 480px) {
+    .lede, .section-note, .sec-ajuda, .achado dd, .placar .nota, .placar .travao, .bloco .vazio2 {
+      text-align: left; }
+  }
 </style>
 </head>
 <body>
@@ -215,13 +252,6 @@
     ajuda a escrever essa configuração — perfil, projeto e skill — e a examinar a que já tem.
     Material de apoio do bloco sobre personalização e contexto persistente.
   </p>
-  <div class="privado">
-    <div>
-      <strong>Nada sai deste computador.</strong> A análise corre no browser, sem servidor e
-      sem chave de API. O rascunho fica guardado só neste navegador — mesmo assim, não cole
-      aqui dados de doentes, que é precisamente o que a ferramenta o vai aconselhar a não fazer.
-    </div>
-  </div>
 </header>
 
 <div class="modos" role="tablist" aria-label="Modo">
@@ -243,6 +273,9 @@
     também ensina e investiga; troque-os pelo seu caso.
   </p>
 
+  <div class="secoes-topo">
+    <button class="exemplo-btn" type="button" id="btn-abrir-todas" aria-expanded="false">Abrir todas as secções</button>
+  </div>
   <div id="secoes"></div>
 
   <div class="acoes">
@@ -512,16 +545,23 @@
   function montaSecoes() {
     var alvo = $('#secoes');
     SECOES.forEach(function (s) {
-      var sec = cria('div', 'sec');
-      sec.id = 'sec-' + s.id;
+      /* Cada secção é um painel nativo <details>: fechado à partida, abre com clique,
+         Enter ou Espaço, e o leitor de ecrã anuncia o estado sem código extra. */
+      var painel = cria('details', 'sec');
+      painel.id = 'sec-' + s.id;
 
-      var cab = cria('div', 'sec-cab');
+      var cab = cria('summary', 'sec-cab');
       cab.appendChild(txt(cria('span', 'sec-letra'), s.letra));
       var h = cria('h3'); h.id = 'h-' + s.id; txt(h, s.titulo); cab.appendChild(h);
+      cab.appendChild(txt(cria('span', 'sec-estado'), 'por preencher'));
       cab.appendChild(txt(cria('span', 'sec-camada'),
         s.camada === 'projeto' ? 'instruções de projeto'
           : s.camada === 'skill' ? 'skill' : 'perfil'));
-      sec.appendChild(cab);
+      painel.appendChild(cab);
+      painel.addEventListener('toggle', sincronizaAbrirTodas);
+
+      var sec = cria('div', 'sec-corpo');
+      painel.appendChild(sec);
 
       sec.appendChild(txt(cria('p', 'sec-ajuda'), s.ajuda));
 
@@ -575,8 +615,17 @@
       ul.id = 'av-' + s.id;
       sec.appendChild(ul);
 
-      alvo.appendChild(sec);
+      alvo.appendChild(painel);
     });
+  }
+
+  /* "Abrir todas" / "Fechar todas": um só botão, cujo texto segue o estado real. */
+  function sincronizaAbrirTodas() {
+    var b = $('#btn-abrir-todas');
+    if (!b) return;
+    var todas = $$('#secoes details').every(function (d) { return d.open; });
+    b.setAttribute('aria-expanded', String(todas));
+    txt(b, todas ? 'Fechar todas as secções' : 'Abrir todas as secções');
   }
 
   /* Avisos por secção: corre o motor só sobre aquela secção, para o
@@ -588,15 +637,19 @@
     $('#sec-' + s.id).classList.toggle('preenchida', !!t);
     $('.conta', $('#sec-' + s.id)).textContent =
       t ? contaPalavras(t) + (contaPalavras(t) === 1 ? ' palavra' : ' palavras') : '';
-    if (!t) return;
+    var estadoCab = $('.sec-estado', $('#sec-' + s.id));
+    if (!t) { estadoCab.textContent = 'por preencher'; return; }
     /* P e S não são perfil: falar de "este projeto" ou "este artigo" é lá legítimo. */
     var r = M.analisa(t, { camada: s.camada === 'perfil' ? 'global' : 'projeto' });
     /* Numa secção isolada não faz sentido exigir regra anti-viés nem
        condicionalidade — isso avalia-se no conjunto, não na parte. */
     var ignorar = { 'Sem nenhuma instrução anti-viés': 1, 'Nenhuma regra condicional': 1,
                     'Nenhuma instrução de comportamento': 1 };
-    r.achados.filter(function (a) { return !ignorar[a.titulo]; })
-      .slice(0, 4).forEach(function (a) {
+    var visiveis = r.achados.filter(function (a) { return !ignorar[a.titulo]; });
+    var n = contaPalavras(t);
+    estadoCab.textContent = n + (n === 1 ? ' palavra' : ' palavras')
+      + (visiveis.length ? ' · ' + visiveis.length + (visiveis.length === 1 ? ' aviso' : ' avisos') : '');
+    visiveis.slice(0, 4).forEach(function (a) {
         var li = cria('li', 'g-' + a.gravidade);
         var b = cria('b'); txt(b, a.titulo + ' — ');
         li.appendChild(b);
@@ -944,6 +997,12 @@
       });
     });
   }
+  $('#btn-abrir-todas').addEventListener('click', function () {
+    var abrir = this.getAttribute('aria-expanded') !== 'true';
+    $$('#secoes details').forEach(function (d) { d.open = abrir; });
+    sincronizaAbrirTodas();
+  });
+
   tecladoSeparadores(function () { return $$('.modo'); });
   tecladoSeparadores(function () { return $$('.aba'); });
 
