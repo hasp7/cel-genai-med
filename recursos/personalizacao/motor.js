@@ -20,37 +20,37 @@
   var FONTES = {
     claudePerso: {
       id: 'claudePerso',
-      rotulo: 'Anthropic — Understanding Claude’s personalization features',
+      rotulo: 'Anthropic — Funcionalidades de personalização do Claude (_Understanding Claude’s personalization features_)',
       url: 'https://support.claude.com/en/articles/10185728-understanding-claude-s-personalization-features'
     },
     claudeMem: {
       id: 'claudeMem',
-      rotulo: 'Anthropic — Use Claude’s chat search and memory',
+      rotulo: 'Anthropic — Pesquisa de conversas e memória do Claude (_Use Claude’s chat search and memory_)',
       url: 'https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context'
     },
     claudeSkills: {
       id: 'claudeSkills',
-      rotulo: 'Anthropic — What are skills?',
+      rotulo: 'Anthropic — O que são skills (_What are skills?_)',
       url: 'https://support.claude.com/en/articles/12512176-what-are-skills'
     },
     openaiPerso: {
       id: 'openaiPerso',
-      rotulo: 'OpenAI Academy — Personalizing ChatGPT',
+      rotulo: 'OpenAI Academy — Personalizar o ChatGPT (_Personalizing ChatGPT_)',
       url: 'https://openai.com/academy/personalization/'
     },
     openaiCI: {
       id: 'openaiCI',
-      rotulo: 'OpenAI — ChatGPT custom instructions',
+      rotulo: 'OpenAI — Instruções personalizadas do ChatGPT (_ChatGPT custom instructions_)',
       url: 'https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions'
     },
     openaiMem: {
       id: 'openaiMem',
-      rotulo: 'OpenAI — Memory FAQ',
+      rotulo: 'OpenAI — Perguntas frequentes sobre a memória (_Memory FAQ_)',
       url: 'https://help.openai.com/en/articles/8590148-memory-faq'
     },
     openaiProj: {
       id: 'openaiProj',
-      rotulo: 'OpenAI — Projects in ChatGPT',
+      rotulo: 'OpenAI — Projetos no ChatGPT (_Projects in ChatGPT_)',
       url: 'https://help.openai.com/en/articles/10169521-projects-in-chatgpt'
     },
     geminiCtx: {

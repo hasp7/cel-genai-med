@@ -57,6 +57,25 @@ check('aviso de biografia aparece', $$('#av-a li').length > 0, $$('#av-a li').le
 check('secção marcada como preenchida', $('#sec-a').classList.contains('preenchida'));
 check('saída do perfil recebe o texto', ($('#saida pre')||{textContent:''}).textContent.includes('Coimbra'));
 
+// exemplo: divulgação com estado e "usar como ponto de partida"
+const btnEx = $('#sec-b .exemplo-btn');
+check('exemplo começa fechado e anuncia o estado', btnEx.getAttribute('aria-expanded') === 'false');
+btnEx.dispatchEvent(new w.Event('click'));
+check('exemplo abre com aria-expanded=true', btnEx.getAttribute('aria-expanded') === 'true' && !$('#ex-b').hidden);
+$('#ex-b .usar-exemplo').dispatchEvent(new w.Event('click'));
+check('usar exemplo preenche a secção vazia', $('#ta-b').value.startsWith('Usa português europeu'));
+check('estado do perfil junto às ações', /Perfil: \d+ palavras/.test($('#estado-perfil').textContent),
+  $('#estado-perfil').textContent);
+
+// teclado nos separadores
+const abas0 = $$('.aba');
+check('só a aba selecionada entra na ordem Tab', abas0.filter(a => a.tabIndex === 0).length === 1);
+abas0[0].dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+check('seta para a direita passa ao Claude', abas0[1].getAttribute('aria-selected') === 'true');
+abas0[1].dispatchEvent(new w.KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+check('Fim passa ao Neutro', abas0[3].getAttribute('aria-selected') === 'true');
+abas0[3].dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+
 // trocar de fornecedor
 $$('.aba').find(a => a.getAttribute('data-forn') === 'claude').dispatchEvent(new w.Event('click'));
 check('aba Claude muda os blocos',
@@ -64,6 +83,13 @@ check('aba Claude muda os blocos',
   $$('#saida .bloco-cab h4').map(h=>h.textContent).join('|'));
 check('caminho do Claude atualizado (Your Claude)',
   $$('#saida .onde2').some(e => e.textContent.includes('Your Claude')));
+check('inglês da interface em itálico e entre parênteses',
+  $$('#saida .onde2 em').some(e => e.textContent === 'Your Claude')
+  && $$('#saida .onde2').some(e => e.textContent.includes('(Your Claude)')));
+check('nenhum nome em inglês fora do itálico no Claude',
+  !$$('#saida .onde2, #saida .vazio2').some(e => {
+    const semEm = [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('');
+    return /Your Claude|Use account memory|Include sensitive|Customize|Manage/.test(semEm); }));
 check('Claude sem seletor de estilo', !d.querySelector('#saida').textContent.includes('seletor de estilo'));
 
 // secção S vira SKILL.md

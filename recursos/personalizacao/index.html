@@ -159,6 +159,46 @@
     .modo { padding: 12px 14px; font-size: .88rem; }
     .placar .grau { margin-left: 0; }
   }
+  /* ---- revisão de interface, 2026-12-09 (HIG: accessibility, typography, color) ----
+     Contrastes medidos em WCAG AA. O --cel-slate da identidade (#74808D) dá 3,63:1 sobre o
+     fundo #F3F3F3 e 4,03:1 sobre branco, abaixo de 4,5:1 para texto até 17 pt: nesta página
+     escurece-se, mantendo o matiz, para #646E7A (4,67:1 sobre #F3F3F3, 5,18:1 sobre branco). */
+  :root { --cel-slate: #646E7A; --g-aviso: #6D6D3E; }
+  /* Rótulos de gravidade: branco sobre #B8B59D dava 2,07:1. A nota passa a contorno. */
+  .sev { font-size: .72rem; }
+  .g-nota .sev, .achado:not(.g-critico):not(.g-aviso) .sev {
+    background: var(--cel-white); color: var(--g-critico); box-shadow: inset 0 0 0 1px var(--g-aviso); }
+  .sec-camada, .campo label, .achado dt { font-size: .72rem; }
+  /* Limites dos campos a 3:1 (eram #DCDCDC, 1,37:1). */
+  .sec textarea, #avaliar-texto, .campo select { border-color: #949494; }
+  .campo { min-width: 0; max-width: 100%; }
+  .campo select { max-width: 100%; }
+  /* Foco visível em tudo o que é interativo (o contorno antigo dava 2,0:1). */
+  .sec textarea:focus { outline: 2px solid var(--cel-primary); outline-offset: -2px; }
+  #avaliar-texto:focus { outline: 2px solid var(--cel-primary); outline-offset: -2px; }
+  button:focus-visible, select:focus-visible, a:focus-visible {
+    outline: 2px solid var(--cel-primary); outline-offset: 2px; }
+  /* Alvos: 28 px no computador, 44 px em ecrãs tácteis. */
+  .exemplo-btn, .copiar, .aba, .modo, .botao, .usar-exemplo { min-height: 32px; }
+  .exemplo-btn { display: inline-flex; align-items: center; padding: 6px 0; font-size: .84rem; }
+  @media (pointer: coarse) {
+    .exemplo-btn, .copiar, .aba, .modo, .botao, .usar-exemplo, .campo select { min-height: 44px; }
+  }
+  .exemplo-btn::before { content: "\25B8"; display: inline-block; width: 1.1em; color: var(--cel-secondary);
+                         transition: transform .15s var(--cel-ease); }
+  .exemplo-btn[aria-expanded="true"]::before { transform: rotate(90deg); }
+  .usar-exemplo { display: inline-flex; align-items: center; margin-top: 10px; cursor: pointer;
+                  font: 600 .8rem/1 var(--body-font); padding: 7px 13px; background: var(--cel-white);
+                  color: var(--cel-primary); border: 1px solid var(--cel-primary); }
+  .usar-exemplo:hover { background: #EDEDEA; }
+  .estado-perfil { margin: 12px 0 0; font-size: .86rem; color: var(--cel-slate);
+                   font-variant-numeric: tabular-nums; }
+  .estado-perfil b { color: var(--cel-text); font-weight: 600; }
+  .bloco-cab .onde2 em, .fontes em, .achado .fonte em, .vazio2 em { font-style: italic; }
+  .dim { align-content: start; }
+  .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden;
+               clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { .exemplo-btn::before { transition: none; } }
 </style>
 </head>
 <body>
@@ -212,6 +252,8 @@
     <button class="botao sec2" id="btn-limpar">Limpar tudo</button>
     <input type="file" id="ficheiro" accept="application/json" hidden>
   </div>
+  <p class="estado-perfil" id="estado-perfil" aria-live="polite"></p>
+  <p class="so-leitor" id="anuncio" aria-live="polite"></p>
 
   <span class="label-tag" style="margin-top:48px">Pronto a colar</span>
   <h2>Onde é que cada parte vai</h2>
@@ -219,16 +261,17 @@
     A mesma especificação, arrumada pelas camadas que cada fornecedor documenta: perfil
     (todas as conversas), projeto (um trabalho), skill (um processo, só quando é preciso) e
     memória (o que o assistente guarda sozinho). Os caminhos seguem os centros de ajuda a
-    9/12/2026, com os nomes da interface em inglês quando não há tradução oficial; os menus
-    mudam com frequência, por isso confirme antes da aula.
+    9/12/2026. Quando a documentação só dá o nome em inglês, ele aparece entre parênteses e em
+    itálico, como referência para quem tem a interface nessa língua; os menus mudam com
+    frequência, por isso confirme antes da aula.
   </p>
-  <div class="abas" role="tablist" aria-label="Fornecedor">
-    <button class="aba" role="tab" aria-selected="true" data-forn="chatgpt">ChatGPT</button>
-    <button class="aba" role="tab" aria-selected="false" data-forn="claude">Claude</button>
-    <button class="aba" role="tab" aria-selected="false" data-forn="gemini">Gemini</button>
-    <button class="aba" role="tab" aria-selected="false" data-forn="neutro">Neutro</button>
+  <div class="abas" role="tablist" aria-label="Fornecedor" id="abas-forn">
+    <button class="aba" role="tab" aria-selected="true" data-forn="chatgpt" aria-controls="saida">ChatGPT</button>
+    <button class="aba" role="tab" aria-selected="false" data-forn="claude" aria-controls="saida">Claude</button>
+    <button class="aba" role="tab" aria-selected="false" data-forn="gemini" aria-controls="saida">Gemini</button>
+    <button class="aba" role="tab" aria-selected="false" data-forn="neutro" aria-controls="saida">Neutro</button>
   </div>
-  <div id="saida"></div>
+  <div id="saida" role="tabpanel" aria-label="Onde colar, por fornecedor"></div>
 </section>
 
 <!-- ══════════════════════ AVALIAR ══════════════════════ -->
@@ -251,17 +294,19 @@
     <div class="campo">
       <label for="plano">Orçamento de caracteres</label>
       <select id="plano">
-        <option value="5000">ChatGPT Plus, Pro, Business, Enterprise, Edu (5000)</option>
+        <option value="5000">ChatGPT Plus, Pro e outros (5000)</option>
         <option value="1500">ChatGPT Free e Go (1500)</option>
-        <option value="0">Claude ou Gemini (sem limite publicado)</option>
+        <option value="0">Claude ou Gemini (sem limite)</option>
       </select>
     </div>
-    <button class="botao" id="btn-analisar">Analisar</button>
   </div>
 
-  <textarea id="avaliar-texto" spellcheck="true"
+  <textarea id="avaliar-texto" spellcheck="true" aria-label="Texto das instruções a avaliar"
     placeholder="Cole aqui o texto das suas instruções permanentes…"></textarea>
-  <p class="conta" id="conta-avaliar" style="margin-top:7px"></p>
+  <div class="acoes" style="align-items:center; margin:10px 0 22px">
+    <button class="botao" id="btn-analisar">Analisar o texto</button>
+    <p class="conta" id="conta-avaliar" style="margin:0"></p>
+  </div>
 
   <div id="resultado"></div>
 </section>
@@ -316,6 +361,17 @@
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function cria(tag, cls) { var e = document.createElement(tag); if (cls) e.className = cls; return e; }
   function txt(el, t) { el.textContent = t; return el; }
+  /* Texto com _itálico_ (nomes em inglês da interface, títulos originais das fontes).
+     Constrói nós em vez de usar innerHTML: o texto nunca é interpretado como HTML. */
+  function rico(el, t) {
+    el.textContent = '';
+    String(t).split(/(_[^_]+_)/).forEach(function (p) {
+      if (/^_[^_]+_$/.test(p)) { var em = document.createElement('em'); em.textContent = p.slice(1, -1); el.appendChild(em); }
+      else if (p) el.appendChild(document.createTextNode(p));
+    });
+    return el;
+  }
+  var semMovimento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ─────────────────────────────────────────────────────────
      As seis secções da especificação. `camada` diz onde o
@@ -483,12 +539,31 @@
 
       var pe = cria('div', 'sec-pe');
       var btn = cria('button', 'exemplo-btn');
+      btn.type = 'button';
       txt(btn, 'Ver exemplo');
       var ex = cria('div', 'exemplo');
+      ex.id = 'ex-' + s.id;
       ex.hidden = true;
-      txt(ex, s.exemplo);
+      btn.setAttribute('aria-expanded', 'false');
+      btn.setAttribute('aria-controls', ex.id);
+      ex.appendChild(document.createTextNode(s.exemplo));
+      var usar = cria('button', 'usar-exemplo');
+      usar.type = 'button';
+      txt(usar, 'Usar como ponto de partida');
+      usar.addEventListener('click', function () {
+        if (ta.value.trim() && !confirm('Substituir o que escreveu na secção ' + s.letra
+            + ' pelo exemplo?')) return;
+        ta.value = s.exemplo;
+        estado[s.id] = s.exemplo;
+        guarda();
+        atualiza();
+        ta.focus();
+      });
+      ex.appendChild(document.createElement('br'));
+      ex.appendChild(usar);
       btn.addEventListener('click', function () {
         ex.hidden = !ex.hidden;
+        btn.setAttribute('aria-expanded', String(!ex.hidden));
         txt(btn, ex.hidden ? 'Ver exemplo' : 'Esconder exemplo');
       });
       pe.appendChild(btn);
@@ -562,25 +637,25 @@
     ],
     claude: [
       { nome: 'Instruções para o Claude', fonte: 'perfil',
-        onde: 'Definições › Your Claude › Instructions',
+        onde: 'Definições › O seu Claude (_Your Claude_) › Instruções (_Instructions_)',
         nota: 'Aplicam-se a todas as conversas. Na interface antiga o caminho é '
-            + 'Definições › Conta. A Anthropic não publica limite de caracteres.' },
+            + 'Definições › Conta (_Account_). A Anthropic não publica limite de caracteres.' },
       { nome: 'Instruções de projeto', fonte: 'projeto', onde: 'dentro de cada Projeto',
         nota: 'Só valem dentro do projeto. O projeto tem memória própria, mas usa também a '
-            + 'memória da conta, a menos que desligue «Use account memory».' },
-      { nome: 'Skill', fonte: 'skill', onde: 'Personalizar › Skills',
+            + 'memória da conta, a menos que a desligue no projeto (_Use account memory_).' },
+      { nome: 'Skill', fonte: 'skill', onde: 'Personalizar (_Customize_) › Skills',
         nota: 'A Anthropic recomenda skills para personalizar como o Claude formata e entrega '
             + 'as respostas. Exige a execução de código ligada. Ficheiro SKILL.md: troque o '
             + 'nome pelo do processo, em minúsculas e com hífenes.' },
       { nome: 'O que deixar a memória guardar', fonte: 'memoria',
-        onde: 'Definições › Your Claude › Your memory › Manage',
+        onde: 'Definições › O seu Claude (_Your Claude_) › A sua memória (_Your memory_) › Gerir (_Manage_)',
         nota: 'Por omissão, o Claude não guarda temas sensíveis, como a saúde. Mantenha '
-            + 'desligada a opção «Include sensitive topics in memory». Para uma conversa '
+            + 'desligada a opção de incluir temas sensíveis (_Include sensitive topics in memory_). Para uma conversa '
             + 'sem memória, use a conversa incógnita (ícone do fantasma).' }
     ],
     gemini: [
       { nome: 'Instruções para o Gemini', fonte: 'perfil',
-        onde: 'Definições › Contexto pessoal › Your instructions for Gemini',
+        onde: 'Definições › Contexto pessoal › Instruções para o Gemini (_Your instructions for Gemini_)',
         nota: 'Só em contas Google pessoais; não existe em contas de trabalho, de escola ou '
             + 'supervisionadas. A Google não publica limite de caracteres, mas as instruções '
             + 'expiram ao fim de 18 meses: reveja antes disso.' },
@@ -588,7 +663,7 @@
         nota: 'Os Gems passaram a skills a 17/11/2026 e são removidos a 17/12/2026. Para um '
             + 'trabalho delimitado, transforme este texto numa skill ou cole-o no início da '
             + 'conversa.' },
-      { nome: 'Skill', fonte: 'skill', onde: 'Personalizar › Skills',
+      { nome: 'Skill', fonte: 'skill', onde: 'Personalizar (_Customize_) › Skills',
         nota: 'Disponível para contas pessoais de maiores de 18 anos; nas contas Workspace '
             + 'chega em 2027. Chama-se na caixa de mensagem com «/», que a Google está a passar para «@».' },
       { nome: 'O que deixar a memória guardar', fonte: 'memoria',
@@ -643,7 +718,7 @@
       var caixa = cria('div', 'bloco');
       var cab = cria('div', 'bloco-cab');
       var h = cria('h4'); txt(h, b.nome); cab.appendChild(h);
-      cab.appendChild(txt(cria('span', 'onde2'), b.onde));
+      cab.appendChild(rico(cria('span', 'onde2'), b.onde));
       var conteudo = conteudoPara(b.fonte);
       var pid = 'saida-' + fornAtual + '-' + i;
       if (conteudo) {
@@ -667,22 +742,30 @@
       if (b.nota) {
         var n = cria('div', 'vazio2');
         n.style.borderTop = '1px solid #EEE';
-        txt(n, b.nota);
+        rico(n, b.nota);
         caixa.appendChild(n);
       }
       alvo.appendChild(caixa);
     });
+    estadoPerfil();
+  }
+
+  /* Estado do perfil junto aos botões, onde se decide avaliar ou guardar. */
+  function estadoPerfil() {
+    var el = $('#estado-perfil');
     var total = textoPerfil();
-    if (total) {
-      var res = cria('p', 'section-note');
-      txt(res, 'Perfil: ' + contaPalavras(total) + ' palavras, ' + total.length
-             + ' caracteres. O exercício pede no máximo 300 palavras.'
-             + (total.length > 1500
-                ? ' Passa os 1500 caracteres do ChatGPT Free e Go: nesses planos, corte ou '
-                  + 'passe para a secção S o que é um processo e não uma preferência.'
-                : ''));
-      alvo.appendChild(res);
-    }
+    el.textContent = '';
+    if (!total) return;
+    var p = contaPalavras(total);
+    var b = cria('b');
+    txt(b, 'Perfil: ' + p + ' palavras, ' + total.length + ' caracteres.');
+    el.appendChild(b);
+    el.appendChild(document.createTextNode(
+      (p > 300 ? ' Passa as 300 palavras do exercício.' : ' Dentro das 300 palavras do exercício.')
+      + (total.length > 1500
+         ? ' Não cabe nos 1500 caracteres do ChatGPT Free e Go: nesses planos, corte ou passe '
+           + 'para a secção S o que é um processo e não uma preferência.'
+         : '')));
   }
 
   /* ─────────────────────────────────────────────────────────
@@ -758,11 +841,11 @@
           link.href = a.fonte.url;
           link.target = '_blank';
           link.rel = 'noopener';
-          txt(link, a.fonte.rotulo);
+          rico(link, a.fonte.rotulo);
           f.appendChild(link);
           c.appendChild(f);
         } else if (a.fonte) {
-          c.appendChild(txt(cria('p', 'fonte'), 'Fonte: ' + a.fonte.rotulo));
+          c.appendChild(rico(cria('p', 'fonte'), 'Fonte: ' + a.fonte.rotulo));
         }
         alvo.appendChild(c);
       });
@@ -779,7 +862,7 @@
       orcamento: parseInt($('#plano').value, 10)
     });
     desenhaResultado(r);
-    if (!r.vazio) $('#resultado').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!r.vazio) $('#resultado').scrollIntoView({ behavior: semMovimento ? 'auto' : 'smooth', block: 'start' });
   }
 
   /* ─────────────────────────────────────────────────────────
@@ -819,6 +902,7 @@
     copiaDe(b.getAttribute('data-copiar')).then(function () {
       var antes = b.textContent;
       b.textContent = 'Copiado';
+      $('#anuncio').textContent = 'Copiado para a área de transferência.';
       setTimeout(function () { b.textContent = antes; }, 1600);
     }, function () {
       b.textContent = 'Copie à mão';
@@ -836,6 +920,32 @@
       montaSaida();
     });
   });
+
+  /* Separadores com teclado: setas, Início e Fim; só o selecionado entra na ordem Tab. */
+  function tecladoSeparadores(lista) {
+    function sincroniza() {
+      lista().forEach(function (b) {
+        b.tabIndex = b.getAttribute('aria-selected') === 'true' ? 0 : -1;
+      });
+    }
+    sincroniza();
+    lista().forEach(function (b, i) {
+      b.addEventListener('click', function () { setTimeout(sincroniza, 0); });
+      b.addEventListener('keydown', function (ev) {
+        var bs = lista(), j = null;
+        if (ev.key === 'ArrowRight') j = (i + 1) % bs.length;
+        else if (ev.key === 'ArrowLeft') j = (i - 1 + bs.length) % bs.length;
+        else if (ev.key === 'Home') j = 0;
+        else if (ev.key === 'End') j = bs.length - 1;
+        if (j === null) return;
+        ev.preventDefault();
+        bs[j].click();
+        bs[j].focus();
+      });
+    });
+  }
+  tecladoSeparadores(function () { return $$('.modo'); });
+  tecladoSeparadores(function () { return $$('.aba'); });
 
   $('#btn-analisar').addEventListener('click', analisaAgora);
   $('#avaliar-texto').addEventListener('input', function () {
@@ -901,10 +1011,10 @@
       if (f.url) {
         var a = cria('a');
         a.href = f.url; a.target = '_blank'; a.rel = 'noopener';
-        txt(a, f.rotulo);
+        rico(a, f.rotulo);
         li.appendChild(a);
       } else {
-        txt(li, f.rotulo);
+        rico(li, f.rotulo);
       }
       ul.appendChild(li);
     });
